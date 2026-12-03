@@ -9,6 +9,16 @@
   // --- Utility ---
   function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function esc(s) { return s ? String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : ''; }
+  // Plain text from stored rich-text HTML (DOMParser is inert: no scripts or image loads)
+  function htmlToText(html) {
+    if (!html) return '';
+    var doc = new DOMParser().parseFromString(String(html), 'text/html');
+    return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function blurbOf(plain, html) {
+    var t = plain ? String(plain).replace(/\s+/g, ' ').trim() : '';
+    return t || htmlToText(html);
+  }
 
   // --- SVG Icons ---
   var ICO_PH = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
@@ -18,6 +28,15 @@
   // --- State ---
   var DATA = null;
   var SEARCH_INDEX = [];
+  var PENDING_HL = null;   // { sheet, key, words } set when a search result is clicked
+
+  // Search result blurbs: up to this many characters show in full inline;
+  // longer ones are clipped to two lines and shown in full in a hover popup.
+  var BLURB_INLINE_MAX = 160;
+  var BLURB_POPUP_MAX = 600;
+  // How long highlights last after jumping to a sheet (keep in sync with CSS)
+  var HL_ENTRY_MS = 6000;
+  var HL_WORDS_MS = 8000;
 
   // =========================================================
   // DATA LOADING
@@ -160,11 +179,17 @@
       idx.push({ text: sh.title.toLowerCase(), name: sh.title, detail: 'Resource Sheet', sheet: slug, sheetTitle: sh.title, icon: icon, type: 'sheet', pri: 0 });
       sh.pages.forEach(function (pg) {
         (pg.blocks || []).forEach(function (b) {
-          if (b.type === 'FAQ' && b.q) { idx.push({ text: (sh.title + ' ' + b.q + ' ' + (b.a || '')).toLowerCase(), name: b.q, detail: '', sheet: slug, sheetTitle: sh.title, icon: icon, type: 'info', pri: 1 }); }
-          if (b.type === 'CALLOUT' && b.title) { idx.push({ text: (sh.title + ' ' + b.title + ' ' + (b.text || '')).toLowerCase(), name: b.title, detail: '', sheet: slug, sheetTitle: sh.title, icon: icon, type: 'info', pri: 1 }); }
+          if (b.type === 'FAQ' && b.q) {
+            var fb = blurbOf(b.a, b.aHTML);
+            idx.push({ text: (sh.title + ' ' + b.q + ' ' + fb).toLowerCase(), name: b.q, detail: '', blurb: fb, key: 'q:' + b.q, sheet: slug, sheetTitle: sh.title, icon: icon, type: 'info', pri: 1 });
+          }
+          if (b.type === 'CALLOUT' && b.title) {
+            var cb = blurbOf(b.text, b.textHTML);
+            idx.push({ text: (sh.title + ' ' + b.title + ' ' + cb).toLowerCase(), name: b.title, detail: '', blurb: cb, key: 'c:' + b.title, sheet: slug, sheetTitle: sh.title, icon: icon, type: 'info', pri: 1 });
+          }
           if (b.type === 'SECTION') {
             (b.r || []).forEach(function (r) {
-              idx.push({ text: [sh.title, r.n, r.s, r.p, r.a, r.c, r.h, r.w].filter(Boolean).join(' ').toLowerCase(), name: r.n || '', detail: [r.s, r.p, r.a].filter(Boolean).join(' \u00b7 '), sheet: slug, sheetTitle: sh.title, icon: icon, type: 'resource', pri: 2 });
+              idx.push({ text: [sh.title, r.n, r.s, r.p, r.a, r.c, r.h, r.w].filter(Boolean).join(' ').toLowerCase(), name: r.n || '', detail: [r.s, r.p, r.a].filter(Boolean).join(' \u00b7 '), key: 'r:' + (r.n || ''), sheet: slug, sheetTitle: sh.title, icon: icon, type: 'resource', pri: 2 });
             });
           }
         });
@@ -201,7 +226,18 @@
     nr.style.display = 'none';
     var html = '';
     results.slice(0, 30).forEach(function (m) {
-      html += '<a class="search-result" href="#/' + m.sheet + '"><div class="result-info"><div class="result-name">' + esc(m.name) + '</div>' + (m.detail ? '<div class="result-detail">' + esc(m.detail) + '</div>' : '') + '</div><span class="result-sheet"><span class="rs-icon">' + m.icon + '</span>' + esc(m.sheetTitle) + '</span></a>';
+      var extra = '', pop = '', cls = 'search-result';
+      if (m.detail) extra = '<div class="result-detail">' + esc(m.detail) + '</div>';
+      else if (m.blurb) {
+        var long = m.blurb.length > BLURB_INLINE_MAX;
+        extra = '<div class="result-blurb' + (long ? ' clipped' : '') + '">' + esc(m.blurb) + '</div>';
+        if (long) {
+          cls += ' has-pop';
+          var full = m.blurb.length > BLURB_POPUP_MAX ? m.blurb.slice(0, BLURB_POPUP_MAX).replace(/\s+\S*$/, '') + '…' : m.blurb;
+          pop = '<div class="result-pop" aria-hidden="true">' + esc(full) + '</div>';
+        }
+      }
+      html += '<a class="' + cls + '" href="#/' + m.sheet + '" data-key="' + esc(m.key || '') + '"><div class="result-info"><div class="result-name">' + esc(m.name) + '</div>' + extra + '</div><span class="result-sheet"><span class="rs-icon">' + m.icon + '</span>' + esc(m.sheetTitle) + '</span>' + pop + '</a>';
     });
     if (results.length > 30) html += '<div class="search-count">Showing first 30 of ' + results.length + ' results.</div>';
     sr.innerHTML = html;
@@ -223,7 +259,7 @@
     if (r.w) ct.push('<a class="e-web" href="' + (r.w.indexOf('http') === 0 ? r.w : 'https://' + r.w) + '" target="_blank">' + esc(r.w) + '</a>');
     var addr = r.a ? '<div class="e-addr">' + ICO_PIN + ' ' + esc(r.a) + (r.c ? ' | ' + esc(r.c) : '') + '</div>' : '';
     var hrs = r.h ? '<div class="e-hours">' + esc(r.h) + '</div>' : '';
-    return '<div class="s-entry"><div class="e-name">' + esc(r.n) + '</div>' + (r.s ? '<div class="e-svc">' + esc(r.s) + '</div>' : '') + hrs + addr + (ct.length ? '<div class="e-contact">' + ct.join(' ') + '</div>' : '') + '</div>';
+    return '<div class="s-entry" data-hl="' + esc('r:' + (r.n || '')) + '"><div class="e-name">' + esc(r.n) + '</div>' + (r.s ? '<div class="e-svc">' + esc(r.s) + '</div>' : '') + hrs + addr + (ct.length ? '<div class="e-contact">' + ct.join(' ') + '</div>' : '') + '</div>';
   }
 
   function faqFB(text) {
@@ -253,12 +289,12 @@
         var tc = '';
         if (b.useTwoCol && (b.colLeft || b.colRight)) { tc = '<div class="two-col-block"><div>' + (b.colLeft || '') + '</div><div>' + (b.colRight || '') + '</div></div>'; }
         var qh = b.headerStyle === 'banner' ? '<div class="s-section-hdr">' + esc(b.q) + '</div>' : '<h3>' + esc(b.q) + '</h3>';
-        return '<div class="s-faq" style="' + mb + '">' + qh + c + tc + '</div>';
+        return '<div class="s-faq" data-hl="' + esc('q:' + (b.q || '')) + '" style="' + mb + '">' + qh + c + tc + '</div>';
       case 'CALLOUT':
         var ct = b.textHTML || ('<p>' + esc(b.text).replace(/\n/g, '<br>') + '</p>');
         var ctc = '';
         if (b.useTwoCol && (b.colLeft || b.colRight)) { ctc = '<div class="two-col-block"><div>' + (b.colLeft || '') + '</div><div>' + (b.colRight || '') + '</div></div>'; }
-        return '<div class="s-callout" style="' + mb + '"><h3>' + esc(b.title) + '</h3>' + ct + ctc + '</div>';
+        return '<div class="s-callout" data-hl="' + esc('c:' + (b.title || '')) + '" style="' + mb + '"><h3>' + esc(b.title) + '</h3>' + ct + ctc + '</div>';
       case 'QR':
         var qh2 = '';
         (b.items || []).forEach(function (it) {
@@ -290,7 +326,7 @@
         html += cols[0].map(rb).join('');
       }
       if (nfBlock) {
-        html += '<div class="not-finding-bar"><h4>Not Finding What You Need?</h4><p>Speak with any staff at CHBS, or try: <a href="http://211midyork.org">United Way</a> 211 &middot; <a href="http://nyconnects.ny.gov">NY Connects</a> 1-800-342-9871 &middot; <a href="http://oneidacountysoc.com">Oneida County System of Care</a> 315-768-3660</p></div>';
+        html += '<div class="not-finding-bar"><h4>Not Finding What You Need?</h4><p>Speak with any staff at CHBS, or try: <a href="http://211midyork.org">United Way</a> 211 &middot; <a href="http://nyconnects.ny.gov">NY Connects</a> <a class="nf-tel" href="tel:18003429871">1-800-342-9871</a> &middot; <a href="http://oneidacountysoc.com">Oneida County System of Care</a> <a class="nf-tel" href="tel:3157683660">315-768-3660</a></p></div>';
       }
     });
     return html;
@@ -387,6 +423,91 @@
     sc.innerHTML = '<div class="screen-view"><div class="sheet-header"><a class="back-link" href="#/" aria-label="Back to Resource Hub">\u2190 Back</a><h2>' + esc(sh.title).toUpperCase() + '</h2><button class="print-btn" onclick="window.print()" aria-label="Print or save as PDF">Print / Save PDF</button></div><div class="sheet-body">' + contentHTML + '</div></div><div class="print-view">' + printHTML + '</div>';
     document.querySelector('.main-content').scrollTop = 0;
     document.title = 'CHBS Resource Hub \u2013 ' + sh.title;
+    if (PENDING_HL && PENDING_HL.sheet === k) applyHighlight(sc.querySelector('.screen-view .sheet-body'), PENDING_HL);
+    PENDING_HL = null;
+  }
+
+  // =========================================================
+  // SEARCH HIGHLIGHT \u2014 after clicking a result, flash the clicked
+  // entry and mark the search words on the sheet (screen view only)
+  // =========================================================
+  function markWords(root, words) {
+    words = words.filter(function (w) { return w.length >= 2; });
+    if (!root || !words.length) return [];
+    var re = new RegExp('(' + words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode && n.parentNode.nodeName;
+        if (p === 'SCRIPT' || p === 'STYLE' || p === 'MARK') return NodeFilter.FILTER_REJECT;
+        re.lastIndex = 0;
+        return re.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      }
+    });
+    var nodes = [], n, marks = [];
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      var frag = document.createDocumentFragment(), text = node.nodeValue, last = 0, m;
+      re.lastIndex = 0;
+      while ((m = re.exec(text))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var mk = document.createElement('mark');
+        mk.className = 'search-hit';
+        mk.textContent = m[0];
+        frag.appendChild(mk); marks.push(mk);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    return marks;
+  }
+
+  function applyHighlight(body, hl) {
+    if (!body) return;
+    var marks = markWords(body, hl.words || []);
+    var target = null;
+    if (hl.key) {
+      var els = body.querySelectorAll('[data-hl]');
+      for (var i = 0; i < els.length; i++) { if (els[i].getAttribute('data-hl') === hl.key) { target = els[i]; break; } }
+    }
+    if (target) target.classList.add('hl-target');
+    var scrollTo = target || marks[0];
+    if (scrollTo) {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollTo.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    }
+    // Clean up once the CSS fade has finished
+    if (target) setTimeout(function () { target.classList.remove('hl-target'); }, HL_ENTRY_MS);
+    if (marks.length) setTimeout(function () {
+      marks.forEach(function (mk) {
+        var p = mk.parentNode; if (!p) return;
+        p.replaceChild(document.createTextNode(mk.textContent), mk);
+        p.normalize();
+      });
+    }, HL_WORDS_MS);
+  }
+
+  function currentSearchWords() {
+    var si = document.getElementById('search-input');
+    var q = si ? si.value.trim().toLowerCase() : '';
+    return q ? q.split(/\s+/) : [];
+  }
+
+  function wireSearchClicks() {
+    var sr = document.getElementById('search-results');
+    if (sr) sr.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a.search-result');
+      if (!a) return;
+      PENDING_HL = { sheet: a.getAttribute('href').replace('#/', ''), key: a.getAttribute('data-key') || '', words: currentSearchWords() };
+    });
+    // Clicking a highlighted category card during a search marks the words too
+    var grid = document.getElementById('home-grid');
+    if (grid) grid.addEventListener('click', function (ev) {
+      var c = ev.target.closest && ev.target.closest('.home-card.highlighted');
+      if (!c) return;
+      var words = currentSearchWords();
+      if (words.length) PENDING_HL = { sheet: c.getAttribute('data-sheet'), key: '', words: words };
+    });
   }
 
   function goHome() {
@@ -417,10 +538,11 @@
   window.handleSearch = handleSearch;
 
   // Load data on DOM ready
+  function init() { wireSearchClicks(); loadData(); }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', loadData);
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    loadData();
+    init();
   }
 
 })();
