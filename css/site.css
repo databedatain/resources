@@ -160,6 +160,8 @@ mark.search-hit { color: inherit; background: transparent; border-radius: 2px; p
 .sheet-header .back-link:hover { color: #fff; }
 .sheet-header .print-btn { padding: .4rem 1rem; border: 1px solid rgba(255,255,255,.2); background: transparent; border-radius: 6px; color: rgba(255,255,255,.7); font-family: 'Barlow', sans-serif; font-weight: 600; font-size: .78rem; cursor: pointer; transition: all .15s; }
 .sheet-header .print-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+.sheet-header .sheet-actions { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+.sheet-header .text-btn[aria-pressed="true"] { background: var(--p4); border-color: var(--p4); color: var(--p2); }
 .sheet-body { flex: 1; overflow-y: auto; padding-right: .5rem; }
 .sheet-body::-webkit-scrollbar { width: 5px; }
 .sheet-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
@@ -195,6 +197,28 @@ mark.search-hit { color: inherit; background: transparent; border-radius: 2px; p
 .s-entry .e-hours { font-size: .78rem; color: rgba(255,255,255,.5); line-height: 1.3; }
 .s-entry .e-addr { font-size: .8rem; color: rgba(255,255,255,.55); line-height: 1.3; }
 .s-entry .e-contact { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .2rem; font-size: .8rem; line-height: 1.3; }
+/* Section subtitle + extra locations per listing */
+.s-section-sub { font-size: .8rem; color: rgba(255,255,255,.6); font-style: italic; text-align: center; margin: -.25rem 0 .5rem; line-height: 1.4; }
+.s-entry .e-locs { list-style: none; margin: .3rem 0 0; padding: .3rem 0 0; border-top: 1px dashed rgba(255,255,255,.1); display: grid; gap: .2rem; }
+.s-entry .e-locs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; font-size: .8rem; line-height: 1.35; }
+.s-entry .e-locs .l-label { font-weight: 700; color: rgba(255,255,255,.85); }
+.s-entry .e-locs .l-addr, .s-entry .e-locs .l-hours { color: rgba(255,255,255,.55); }
+/* Text-only view */
+.text-view { display: none; flex: 1; overflow-y: auto; background: #fff; color: #1a1a1a; border-radius: 8px; padding: 1.5rem 2rem; font-family: 'Karla', Arial, sans-serif; font-size: 1.05rem; line-height: 1.65; }
+.text-mode .sheet-body { display: none; }
+.text-mode .text-view { display: block; }
+.text-view > * { max-width: 46rem; }
+.text-view *:not(mark):not(.hl-target) { background: none !important; color: inherit; font-size: inherit; }
+.text-view h2 { font-family: 'Barlow', Arial, sans-serif; font-size: 1.35rem; color: var(--p2); border-bottom: 2px solid var(--p4); padding-bottom: .2rem; margin: 1.6rem 0 .6rem; }
+.text-view h2:first-child { margin-top: 0; }
+.text-view h3 { font-family: 'Barlow', Arial, sans-serif; font-size: 1.12rem; color: var(--p2); margin: 1.1rem 0 .25rem; }
+.text-view p, .text-view li { margin: 0 0 .5rem; }
+.text-view ul, .text-view ol { padding-left: 1.4em; }
+.text-view .t-sub { font-style: italic; color: #444; }
+.text-view .t-list { list-style: none; padding: 0; }
+.text-view .t-list > li { padding: .55rem 0; border-bottom: 1px solid #e3e3e3; margin: 0; }
+.text-view a { color: #1a4f8a; text-decoration: underline; }
+.text-view .fill-line { display: inline-block; min-width: 6em; border-bottom: 1px solid #888; }
 .s-entry .e-phone { color: var(--p4-60); font-weight: 600; text-decoration: none; }
 .s-entry a.e-phone:hover { text-decoration: underline; color: var(--p4); }
 .s-entry .e-text { color: rgba(255,255,255,.4); }
@@ -338,6 +362,12 @@ mark.search-hit { color: inherit; background: transparent; border-radius: 2px; p
   .res-contact .ph { font-weight: 600; color: var(--bd); text-decoration: none; }
   .res-contact .ws { color: var(--bm); text-decoration: none; font-weight: 600; margin-left: auto; }
   .res-contact .tx { color: var(--g500); }
+  .section-sub { font-size: 6.8pt; font-style: italic; color: var(--g500); text-align: center; margin: -1px 0 2px; line-height: 1.25; }
+  .res-locs { list-style: none; margin: 1px 0 0; padding: 0; }
+  .res-locs li { display: flex; flex-wrap: wrap; gap: 0 5px; align-items: baseline; font-size: 7pt; line-height: 1.25; }
+  .res-locs .loc-label { font-weight: 700; color: var(--g900); }
+  .res-locs .ph { font-weight: 600; color: var(--bd); text-decoration: none; }
+  .res-locs .loc-addr, .res-locs .loc-hours { color: var(--g700); }
 
   /* Print QR & not-finding */
   .qr-banner { padding: 4px 10px; border-radius: 4px; margin-bottom: 3px; }
