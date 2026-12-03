@@ -65,7 +65,7 @@ function clearGhToken(){
 
 async function ghApi(method,path,body){
   const url='https://api.github.com/repos/'+GH_REPO+'/contents/'+path+(method==='GET'?'?ref='+GH_BRANCH:'');
-  const opts={method,headers:{'Authorization':'token '+ghToken,'Accept':'application/vnd.github.v3+json'}};
+  const opts={method,cache:'no-store',headers:{'Authorization':'token '+ghToken,'Accept':'application/vnd.github.v3+json'}};
   if(body){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}
   const r=await fetch(url,opts);
   if(r.status===404)return null;
