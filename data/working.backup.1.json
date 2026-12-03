@@ -155,6 +155,11 @@
               "title": "Crisis Hotlines",
               "r": [
                 {
+                  "n": "STAR Mobile Crisis (Oneida County)",
+                  "s": "24/7 Crisis Intervention, Safety Plan, Support, Referrals",
+                  "p": "315-624-7575 or 1-877-624-7575"
+                },
+                {
                   "n": "Mobile Crisis Assessment Team (MCAT)",
                   "s": "24/7 Crisis Intervention, Safety Plan, Support, Referrals",
                   "p": "315-732-6228 or 1-844-732-6228"
@@ -226,7 +231,8 @@
                   "w": "1800gamblerchat.org"
                 }
               ],
-              "spacing": 0
+              "spacing": 0,
+              "newCol": false
             },
             {
               "type": "SECTION",
@@ -461,7 +467,7 @@
               "spacing": 0,
               "q": "",
               "a": "The reason(s) I want to live or not use drugs:  \n \n☐ Visible Reminder:  _______________________________________________________ \n☐ Building a Life Worth Living: _______________________________________________",
-              "aHTML": "<p><strong style=\"font-size: 0.82rem;\">The reason(s) I want to live or not use drugs:</strong><span style=\"font-size: 0.82rem;\"> </span><span style=\"font-size: 0.82rem; display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); min-width: 100%; height: 1em; margin-top: 2px; margin-bottom: 2px;\">&nbsp;</span></p><p><span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>☐ Visible Reminder:&nbsp; _______________________________________________________&nbsp;</p><p>☐ Building a Life Worth Living: _______________________________________________</p>",
+              "aHTML": "<p><strong style=\"\">The reason(s) I want to live or not use drugs:</strong><span style=\"\"> </span><span style=\" display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); min-width: 100%; height: 1em; margin-top: 2px; margin-bottom: 2px;\">&nbsp;</span></p><p><span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>☐ Visible Reminder:&nbsp; _______________________________________________________&nbsp;</p><p>☐ Building a Life Worth Living: _______________________________________________</p>",
               "newCol": false
             },
             {
@@ -469,7 +475,7 @@
               "spacing": 0,
               "q": "Create an A-Team",
               "a": "My Fire Extinguishers \n(people who can distract me — don’t need to know about suicidal thoughts)\nName   Contact:   Activities:  \nName   Contact:   Activities:  \nMy Firefighters (trusted people I can specifically tell about suicidal thoughts)\nName   Contact:   Notes:  \nName   Contact:   Notes:  \n☐ Message or call A-Team members, individually or as a group to let them know they are A-Team\n☐ Discuss in advance what would be helpful in crisis (“I believe in you,” support this plan, just listen, hospitalization or not)\n☐ Decide how to ask for help effectively (be willing to take help, try to communicate before a crisis)",
-              "aHTML": "<p><strong>My Fire Extinguishers</strong>&nbsp;</p><p>(<span style=\"font-size: 0.82rem;\">people who can distract me — don’t need to know about suicidal thoughts)</span></p><p>Name <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Contact: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Activities: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>Name <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Contact: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Activities: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p><strong>My Firefighters</strong> (trusted people I can specifically tell about suicidal thoughts)</p><p>Name <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Contact: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Notes: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>Name <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Contact: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Notes: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>☐ Message or call A-Team members, individually or as a group to let them know they are A-Team</p><p>☐ Discuss in advance what would be helpful in crisis (“I believe in you,” support this plan, just listen, hospitalization or not)</p><p>☐ Decide how to ask for help effectively (be willing to take help, try to communicate before a crisis)</p>",
+              "aHTML": "<p><strong>My Fire Extinguishers</strong>&nbsp;</p><p>(<span style=\"\">people who can distract me — don’t need to know about suicidal thoughts)</span></p><p>Name <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Contact: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Activities: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>Name <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Contact: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Activities: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p><strong>My Firefighters</strong> (trusted people I can specifically tell about suicidal thoughts)</p><p>Name <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Contact: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Notes: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>Name <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Contact: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span> Notes: <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>☐ Message or call A-Team members, individually or as a group to let them know they are A-Team</p><p>☐ Discuss in advance what would be helpful in crisis (“I believe in you,” support this plan, just listen, hospitalization or not)</p><p>☐ Decide how to ask for help effectively (be willing to take help, try to communicate before a crisis)</p>",
               "headerStyle": "banner",
               "newCol": true
             },
@@ -481,8 +487,8 @@
               "aHTML": "",
               "headerStyle": "banner",
               "useTwoCol": true,
-              "colLeft": "<p><strong>Watch Out for These</strong> (Warning Signs)</p><p>☐ Not sleeping</p><p>☐ Feeling really anxious or irritable</p><p>☐ Increased alcohol or drug use or relapse</p><p>☐ Being in frustrating and painful situations</p><p>☐ Stop taking medication without support</p><p>☐ Avoiding calls or messages</p><p>☐ Suicidal thoughts or images</p><p>☐ <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>☐ <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p>",
-              "colRight": "<p><strong>Things I’d Be Willing to Try</strong> (Action Plan)</p><p>☐ Regular sleep for a week (8 hours nightly)</p><p>☐ Validate yourself, “my emotions make sense”</p><p>☐ Talk to someone in recovery</p><p>☐ Make plans to get out of these situations</p><p>☐ Go to scheduled appointments or schedule one</p><p>☐ Message an A-Team member a caring message</p><p>☐ Practice using this plan during calm moments (fire drill)</p><p>☐ <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>☐ <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p>"
+              "colLeft": "<p><strong>Watch Out for These</strong> (Warning Signs)</p><p>☐ Not sleeping</p><p>☐ Feeling really anxious or irritable</p><p>☐ Increased alcohol or drug use or relapse</p><p>☐ Being in frustrating and painful situations</p><p>☐ Stop taking medication without support</p><p>☐ Avoiding calls or messages</p><p>☐ Suicidal thoughts or images</p><p style=\"display: flex; align-items: baseline; flex-wrap: wrap; gap: 0px 4px;\">☐&nbsp;<span style=\"display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); flex: 1 1 0%; min-width: 1in; vertical-align: baseline;\">&nbsp;</span></p><p style=\"display: flex; align-items: baseline; flex-wrap: wrap; gap: 0px 4px;\">☐&nbsp;<span style=\"display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); flex: 1 1 0%; min-width: 1in; vertical-align: baseline;\">&nbsp;</span></p>",
+              "colRight": "<p><strong>Things I’d Be Willing to Try</strong> (Action Plan)</p><p>☐ Regular sleep for a week (8 hours nightly)</p><p>☐ Validate yourself, “my emotions make sense”</p><p>☐ Talk to someone in recovery</p><p>☐ Make plans to get out of these situations</p><p>☐ Go to scheduled appointments or schedule one</p><p>☐ Message an A-Team member a caring message</p><p>☐ Practice using this plan during calm moments (fire drill)</p><p style=\"display: flex; align-items: baseline; flex-wrap: wrap; gap: 0px 4px;\">☐&nbsp;<span style=\"display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); flex: 1 1 0%; min-width: 1in; vertical-align: baseline;\">&nbsp;</span></p><p style=\"display: flex; align-items: baseline; flex-wrap: wrap; gap: 0px 4px;\">☐&nbsp;<span style=\"display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); flex: 1 1 0%; min-width: 1in; vertical-align: baseline;\">&nbsp;</span></p>"
             },
             {
               "type": "FAQ",
@@ -496,7 +502,7 @@
               "spacing": 0,
               "q": "",
               "a": "",
-              "aHTML": "<p style=\"font-size:0.85em; opacity:0.7;\">For Guide, visit <a href=\"https://nowmattersnow.org/get-involved\" target=\"_blank\">nowmattersnow.org/get-involved</a>. Free for personal or org use. Parts adapted from Stanley Brown Safety Plan and Linehan’s DBT. ©2019 Ursula Whiteside.</p>"
+              "aHTML": "<p style=\" opacity:0.7;\">For Guide, visit <a href=\"https://nowmattersnow.org/get-involved\" target=\"_blank\">nowmattersnow.org/get-involved</a>. Free for personal or org use. Parts adapted from Stanley Brown Safety Plan and Linehan’s DBT. ©2019 Ursula Whiteside.</p>"
             }
           ]
         }
