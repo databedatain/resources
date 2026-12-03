@@ -2714,8 +2714,8 @@
             {
               "type": "FAQ",
               "q": "Why might I need this resource?",
-              "a": "You might need help with medicine while you wait for an appointment, start treatment, or pay for your medicine. Below are some resources that may help.",
-              "aHTML": "<p>You might need help with medicine while you wait for an appointment, start treatment, or pay for your medicine. Below are some resources that may help.</p>",
+              "a": "If you need help with paying for your medication, starting medication, or staying on your medication, these are some resources that may help.",
+              "aHTML": "<!--StartFragment--><p style=\"caret-color: rgb(0, 0, 0); --8sD0Kg: none; --cyV3ZQ: 14.6667px; --gJPlXQ: 1.4; --s8NbEA: p;\"><span style=\"--Ys-XuQ: none; font-kerning: normal;\">If you need help with paying for your medication, starting medication,</span><span style=\"\">&nbsp;or staying on your medication, these are some resources that may help.</span></p>",
               "spacing": 0
             },
             {
@@ -2780,10 +2780,12 @@
                   "c": "Utica, NY"
                 }
               ],
-              "spacing": 0
+              "spacing": 0,
+              "newCol": true
             },
             {
-              "type": "NOTFINDING"
+              "type": "NOTFINDING",
+              "newCol": false
             }
           ]
         }
