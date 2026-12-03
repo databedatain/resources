@@ -9,7 +9,7 @@ function toggleBlock(blockId,slug){
     body.classList.toggle('open',!isOpen);
     // Toggle the arrow indicator
     const card=body.closest('.block-card');
-    if(card){const arrow=card.querySelector('.bh-toggle');if(arrow)arrow.classList.toggle('open',!isOpen);}
+    if(card){const arrow=card.querySelector('.bh-toggle');if(arrow)arrow.classList.toggle('open',!isOpen);card.classList.toggle('is-open',!isOpen);}
     // Init rich text editors when opening FAQ/CALLOUT blocks
     if(!isOpen){
       const blocks=sheetBlocks[slug]||[];

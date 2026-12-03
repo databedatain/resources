@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="editor/editor.css">
+<script>try{var t=localStorage.getItem('chbs-editor-theme');if(t)document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('chbs-editor-density')==='condensed')document.documentElement.classList.add('condensed');}catch(e){}</script>
 </head>
 <body>
 <div id="pw-gate" style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--cr);font-family:'Source Sans 3',-apple-system,sans-serif">
@@ -25,6 +26,10 @@
   <div class="sep"></div>
   <button class="nav-btn active" id="nav-sheets" onclick="showView('sheets')">Sheets</button>
   <button class="nav-btn" id="nav-siteinfo" onclick="showView('siteinfo')">Site Info</button>
+  <button class="nav-btn" id="nav-help" onclick="showView('help')">Help</button>
+  <div class="sep"></div>
+  <button class="nav-btn icon-btn" id="theme-btn" onclick="toggleTheme()" title="Switch light / dark mode">☾</button>
+  <button class="nav-btn icon-btn" id="density-btn" onclick="toggleDensity()" title="Condensed mode: less spacing, more on screen">☰</button>
   <div class="spacer"></div>
   <span class="gh-status" id="gh-status" onclick="toggleGhToken()" title="GitHub connection status"><span class="dot"></span> GitHub</span>
   <div class="gh-token-row" id="gh-token-row" style="display:none">
@@ -38,11 +43,15 @@
   <button class="action-btn" onclick="ghLoad()">Load</button>
   <button class="action-btn" onclick="ghSave()" title="Save to GitHub (Ctrl+S)">Save</button>
   <div class="sep"></div>
-  <button class="action-btn" onclick="importJSON()" title="Load from local file">Import JSON</button>
-  <button class="action-btn" onclick="exportJSON()" title="Save to local file">Export JSON</button>
-  <div class="sep"></div>
-  <button class="action-btn" onclick="importExcel()">Import Excel/CSV</button>
-  <button class="action-btn" onclick="exportCSV()">Export CSV</button>
+  <div class="file-menu">
+    <button class="action-btn" onclick="toggleFileMenu(event)" aria-haspopup="true" title="Import / export files">File ▾</button>
+    <div class="dropdown" id="file-menu">
+      <button class="dropdown-item" onclick="closeFileMenu();importJSON()"><strong>Import JSON</strong><small>Load from a file on this computer</small></button>
+      <button class="dropdown-item" onclick="closeFileMenu();exportJSON()"><strong>Export JSON</strong><small>Download a backup copy</small></button>
+      <button class="dropdown-item" onclick="closeFileMenu();importExcel()"><strong>Import Excel / CSV</strong><small>Load from a spreadsheet</small></button>
+      <button class="dropdown-item" onclick="closeFileMenu();exportCSV()"><strong>Export CSV</strong><small>Download as a spreadsheet</small></button>
+    </div>
+  </div>
   <div class="sep"></div>
   <button class="action-btn primary" onclick="ghPublish()" title="Publish (Ctrl+Shift+P)">Publish</button>
   <span class="status" id="submit-reminder" style="display:none;color:var(--gd);font-size:.68rem;font-weight:600"></span>
@@ -110,6 +119,7 @@
 <script src="editor/io.js"></script>
 <script src="editor/publish.js"></script>
 <script src="editor/undo.js"></script>
+<script src="editor/ui.js"></script>
 <script>initEditor();</script>
 
 </div><!-- /editor-content -->

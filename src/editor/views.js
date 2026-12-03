@@ -191,11 +191,12 @@ function annDelete(i){if(!confirm('Delete this announcement?'))return;annList().
 function showView(view){
   currentView=view;
   document.querySelectorAll('.top-bar .nav-btn').forEach(b=>b.classList.remove('active'));
-  var navId=view==='siteinfo'?'nav-siteinfo':'nav-sheets';
+  var navId=view==='siteinfo'?'nav-siteinfo':view==='help'?'nav-help':'nav-sheets';
   var nb=document.getElementById(navId);if(nb)nb.classList.add('active');
   var sr=document.getElementById('submit-reminder');if(sr)sr.style.display=dataLoaded?'':'none';
   if(view==='sheets'&&dataLoaded){renderSheetList();refreshPreview()}
   else if(view==='siteinfo'&&dataLoaded){renderSiteInfo();refreshPreview()}
+  else if(view==='help'){renderHelp();if(dataLoaded)refreshPreview()}
   else if(view==='welcome'){
     document.getElementById('editor-body').innerHTML=`<div class="welcome-screen"><h2>CHBS Resource Hub Editor</h2><p>Load your data to get started.</p><div class="welcome-actions"><button class="welcome-btn primary" onclick="ghLoad()">Load from GitHub</button><button class="welcome-btn" onclick="importJSON()">Import Local JSON File</button><button class="welcome-btn" onclick="importExcel()">Import from Excel/CSV</button><button class="welcome-btn" onclick="startEmpty()">Start Empty</button></div><div class="drop-zone" id="drop-zone">Drop a .json, .xlsx, or .csv file here</div></div>`;
     setupDropZone();

@@ -26,12 +26,22 @@ function refreshPreview(slug){
   const pc=document.getElementById('preview-content');
   document.querySelectorAll('.preview-toolbar .seg button').forEach(b=>b.classList.toggle('active',b.dataset.pm===PREVIEW_MODE));
   if(!dataLoaded){if(_pvFrame){_pvFrame.remove();_pvFrame=null;_pvReady=false;}pc.className='';pc.innerHTML='<div class="empty-state"><h3>Load data to see preview</h3></div>';return;}
-  if(PREVIEW_MODE!=='print'){refreshWebPreview(previewTarget(slug));return;}
+  if(PREVIEW_MODE!=='print'){pc.style.zoom='';refreshWebPreview(previewTarget(slug));return;}
   slug=previewTarget(slug);
-  if(!slug){pc.innerHTML=renderHomePreview();return;}
+  if(!slug){pc.innerHTML=renderHomePreview();fitPrintPreview();return;}
   const sheet=DATA.sheets[slug];
   if(!sheet||!sheet.pages||sheet.pages.length===0){pc.innerHTML='<div class="empty-state"><h3>No content yet</h3></div>';return;}
   pc.innerHTML=sheet.pages.map((pg,i)=>renderPagePreview(sheet,pg,i)).join('');
+  fitPrintPreview();
+}
+
+// Shrink the 8.5in printed pages to fit the panel width
+function fitPrintPreview(){
+  const pc=document.getElementById('preview-content'), panel=document.getElementById('preview-panel');
+  if(!pc||!panel)return;
+  if(PREVIEW_MODE!=='print'){pc.style.zoom='';return;}
+  const avail=panel.clientWidth-48, pageW=816;
+  pc.style.zoom=avail<pageW?String(Math.max(.4,avail/pageW)):'';
 }
 
 function refreshWebPreview(target){
@@ -71,7 +81,7 @@ function layoutWebPreview(){
     wrap.style.width=(W*scale)+'px';wrap.style.height=(H*scale)+'px';
   }
 }
-window.addEventListener('resize',()=>{if(PREVIEW_MODE!=='print')layoutWebPreview()});
+window.addEventListener('resize',()=>{if(PREVIEW_MODE!=='print')layoutWebPreview();else fitPrintPreview()});
 window.addEventListener('message',ev=>{
   if(_pvFrame&&ev.source===_pvFrame.contentWindow&&ev.data&&ev.data.type==='chbs-preview-ready'){
     _pvReady=true;_pvLastTarget=null;postPreview(previewTarget());

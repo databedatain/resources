@@ -58,6 +58,7 @@ function renderSheetEditor(slug){
       <label>Owner</label>
       <input type="text" value="${esc(entry.owner||'')}" onchange="updateSheetOwner('${slug}',this.value)" placeholder="Your name" title="Sheet owner/editor name">
     </div>
+    <div class="expand-ctl"><button onclick="setAllBlocks('${slug}',true)" title="Open every block">Expand all</button><button onclick="setAllBlocks('${slug}',false)" title="Close every block">Collapse all</button></div>
     <div class="add-menu">
       <button class="add-btn" onclick="toggleAddMenu(event)">+ Add Block</button>
       <div class="dropdown" id="add-menu">
@@ -232,12 +233,12 @@ function renderBlockCard(slug,block,idx){
       <div class="field-row"><label>Subtitle</label><input type="text" value="${esc(block.sub||'')}" placeholder="Optional short description shown under the header" onchange="updateBlock('${slug}',${idx},'sub',this.value.trim())"></div>
       <div id="res-list-${block.id}">`;
     (block.r||[]).forEach((r,ri)=>{bodyHTML+=renderResCard(slug,idx,block.id,r,ri)});
-    bodyHTML+=`</div><button class="add-resource-btn" onclick="addResource('${slug}',${idx})">+ Add Resource</button>`;
+    bodyHTML+=`</div><div class="add-res-row"><button class="add-resource-btn" onclick="addResource('${slug}',${idx})">+ Add Resource</button><button class="add-resource-btn bulk" onclick="openBulkEntry('${slug}',${idx})" title="Paste many resources at once">⇣ Bulk add / paste</button></div>`;
   } else if(block.type==='NOTFINDING'){
     bodyHTML=`<div style="font-size:.78rem;color:var(--g500);padding:4px 0">Shows the "Not Finding What You Need?" bar.</div>`;
   }
 
-  return `<div class="block-card" data-block-idx="${idx}"
+  return `<div class="block-card type-${typeClass}${isOpen?' is-open':''}" data-block-idx="${idx}"
     ondragover="dragBlockOver(event,${idx})"
     ondragleave="dragBlockLeave(event)" ondrop="dragBlockDrop(event,'${slug}',${idx})">
     <div class="block-header" onclick="toggleBlock('${block.id}','${slug}')">
