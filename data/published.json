@@ -155,6 +155,11 @@
               "title": "Crisis Hotlines",
               "r": [
                 {
+                  "n": "STAR Mobile Crisis (Oneida County)",
+                  "s": "24/7 Crisis Intervention, Safety Plan, Support, Referrals",
+                  "p": "315-624-7575 or 1-877-624-7575"
+                },
+                {
                   "n": "Mobile Crisis Assessment Team (MCAT)",
                   "s": "24/7 Crisis Intervention, Safety Plan, Support, Referrals",
                   "p": "315-732-6228 or 1-844-732-6228"
@@ -226,7 +231,8 @@
                   "w": "1800gamblerchat.org"
                 }
               ],
-              "spacing": 0
+              "spacing": 0,
+              "newCol": false
             },
             {
               "type": "SECTION",
