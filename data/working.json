@@ -147,8 +147,9 @@
             {
               "type": "CALLOUT",
               "title": "Crisis Support at CHBS",
-              "text": "CHBS offers Crisis Support by phone or in person. You can talk to someone who will listen, support you, and help you make a plan to stay safe. We can also help connect you with more supports if needed.\nCall us or stop in at any CHBS Location.\nMonday - Friday 8:00 am-4:30 pm",
-              "spacing": 0
+              "text": "Call us or stop in at any CHBS Location Monday - Friday 8:00 am-4:30 pm\nSupportive Crisis Stabilization Center  Open 24/7/365 \n 315-520-7802  | 1002 Oswego Street Utica",
+              "spacing": 0,
+              "textHTML": "<p><span style=\"font-size: 0.82rem;\">Call us or stop in at any CHBS Location&nbsp;</span><span style=\"font-size: 0.82rem;\">Monday - Friday 8:00 am-4:30 pm<br><b>Supportive Crisis Stabilization Center</b>&nbsp; Open 24/7/365 <br></span>&nbsp;315-520-7802<span style=\"font-size: 0.82rem;\">&nbsp; | 1002 Oswego Street Utica</span></p>"
             },
             {
               "type": "SECTION",
