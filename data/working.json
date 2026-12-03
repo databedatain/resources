@@ -149,7 +149,7 @@
               "title": "Crisis Support at CHBS",
               "text": "Call us or stop in at any CHBS Location Monday - Friday 8:00 am-4:30 pm\nSupportive Crisis Stabilization Center  Open 24/7/365 \n 315-520-7802  | 1002 Oswego Street Utica",
               "spacing": 0,
-              "textHTML": "<p><span style=\"font-size: 0.82rem;\">Call us or stop in at any CHBS Location&nbsp;</span><span style=\"font-size: 0.82rem;\">Monday - Friday 8:00 am-4:30 pm<br><b>Supportive Crisis Stabilization Center</b>&nbsp; Open 24/7/365 <br></span>&nbsp;315-520-7802<span style=\"font-size: 0.82rem;\">&nbsp; | 1002 Oswego Street Utica</span></p>"
+              "textHTML": "<p><span style=\"\">Call us or stop in at any CHBS Location&nbsp;</span><span style=\"\">Monday - Friday 8:00 am-4:30 pm<br><b>Supportive Crisis Stabilization Center</b>&nbsp; Open 24/7/365 <br></span>&nbsp;315-520-7802<span style=\"\">&nbsp; | 1002 Oswego Street Utica</span></p>"
             },
             {
               "type": "SECTION",
@@ -2715,7 +2715,7 @@
               "type": "FAQ",
               "q": "Why might I need this resource?",
               "a": "If you need help with paying for your medication, starting medication, or staying on your medication, these are some resources that may help.",
-              "aHTML": "<!--StartFragment--><p style=\"caret-color: rgb(0, 0, 0); --8sD0Kg: none; --cyV3ZQ: 14.6667px; --gJPlXQ: 1.4; --s8NbEA: p;\"><span style=\"--Ys-XuQ: none; font-kerning: normal;\">If you need help with paying for your medication, starting medication,</span><span style=\"font-size: 0.82rem;\">&nbsp;or staying on your medication, these are some resources that may help.</span></p>",
+              "aHTML": "<!--StartFragment--><p style=\"caret-color: rgb(0, 0, 0); --8sD0Kg: none; --cyV3ZQ: 14.6667px; --gJPlXQ: 1.4; --s8NbEA: p;\"><span style=\"--Ys-XuQ: none; font-kerning: normal;\">If you need help with paying for your medication, starting medication,</span><span style=\"\">&nbsp;or staying on your medication, these are some resources that may help.</span></p>",
               "spacing": 0
             },
             {
