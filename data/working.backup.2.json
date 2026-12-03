@@ -147,13 +147,19 @@
             {
               "type": "CALLOUT",
               "title": "Crisis Support at CHBS",
-              "text": "CHBS offers Crisis Support by phone or in person. You can talk to someone who will listen, support you, and help you make a plan to stay safe. We can also help connect you with more supports if needed.\nCall us or stop in at any CHBS Location.\nMonday - Friday 8:00 am-4:30 pm",
-              "spacing": 0
+              "text": "Call us or stop in at any CHBS Location Monday - Friday 8:00 am-4:30 pm\nSupportive Crisis Stabilization Center  Open 24/7/365 \n 315-520-7802  | 1002 Oswego Street Utica",
+              "spacing": 0,
+              "textHTML": "<p><span style=\"\">Call us or stop in at any CHBS Location&nbsp;</span><span style=\"\">Monday - Friday 8:00 am-4:30 pm<br><b>Supportive Crisis Stabilization Center</b>&nbsp; Open 24/7/365 <br></span>&nbsp;315-520-7802<span style=\"\">&nbsp; | 1002 Oswego Street Utica</span></p>"
             },
             {
               "type": "SECTION",
               "title": "Crisis Hotlines",
               "r": [
+                {
+                  "n": "STAR Mobile Crisis (Oneida County)",
+                  "s": "24/7 Crisis Intervention, Safety Plan, Support, Referrals",
+                  "p": "315-624-7575 or 1-877-624-7575"
+                },
                 {
                   "n": "Mobile Crisis Assessment Team (MCAT)",
                   "s": "24/7 Crisis Intervention, Safety Plan, Support, Referrals",
@@ -226,7 +232,8 @@
                   "w": "1800gamblerchat.org"
                 }
               ],
-              "spacing": 0
+              "spacing": 0,
+              "newCol": false
             },
             {
               "type": "SECTION",
@@ -481,8 +488,8 @@
               "aHTML": "",
               "headerStyle": "banner",
               "useTwoCol": true,
-              "colLeft": "<p><strong>Watch Out for These</strong> (Warning Signs)</p><p>☐ Not sleeping</p><p>☐ Feeling really anxious or irritable</p><p>☐ Increased alcohol or drug use or relapse</p><p>☐ Being in frustrating and painful situations</p><p>☐ Stop taking medication without support</p><p>☐ Avoiding calls or messages</p><p>☐ Suicidal thoughts or images</p><p>☐ <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>☐ <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p>",
-              "colRight": "<p><strong>Things I’d Be Willing to Try</strong> (Action Plan)</p><p>☐ Regular sleep for a week (8 hours nightly)</p><p>☐ Validate yourself, “my emotions make sense”</p><p>☐ Talk to someone in recovery</p><p>☐ Make plans to get out of these situations</p><p>☐ Go to scheduled appointments or schedule one</p><p>☐ Message an A-Team member a caring message</p><p>☐ Practice using this plan during calm moments (fire drill)</p><p>☐ <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p><p>☐ <span style=\"display:inline-block;border-bottom:1px solid #888;min-width:100%;height:1em;margin:2px 0\">&nbsp;</span></p>"
+              "colLeft": "<p><strong>Watch Out for These</strong> (Warning Signs)</p><p>☐ Not sleeping</p><p>☐ Feeling really anxious or irritable</p><p>☐ Increased alcohol or drug use or relapse</p><p>☐ Being in frustrating and painful situations</p><p>☐ Stop taking medication without support</p><p>☐ Avoiding calls or messages</p><p>☐ Suicidal thoughts or images</p><p style=\"display: flex; align-items: baseline; flex-wrap: wrap; gap: 0px 4px;\">☐&nbsp;<span style=\"display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); flex: 1 1 0%; min-width: 1in; vertical-align: baseline;\">&nbsp;</span></p><p style=\"display: flex; align-items: baseline; flex-wrap: wrap; gap: 0px 4px;\">☐&nbsp;<span style=\"display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); flex: 1 1 0%; min-width: 1in; vertical-align: baseline;\">&nbsp;</span></p>",
+              "colRight": "<p><strong>Things I’d Be Willing to Try</strong> (Action Plan)</p><p>☐ Regular sleep for a week (8 hours nightly)</p><p>☐ Validate yourself, “my emotions make sense”</p><p>☐ Talk to someone in recovery</p><p>☐ Make plans to get out of these situations</p><p>☐ Go to scheduled appointments or schedule one</p><p>☐ Message an A-Team member a caring message</p><p>☐ Practice using this plan during calm moments (fire drill)</p><p style=\"display: flex; align-items: baseline; flex-wrap: wrap; gap: 0px 4px;\">☐&nbsp;<span style=\"display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); flex: 1 1 0%; min-width: 1in; vertical-align: baseline;\">&nbsp;</span></p><p style=\"display: flex; align-items: baseline; flex-wrap: wrap; gap: 0px 4px;\">☐&nbsp;<span style=\"display: inline-block; border-bottom: 1px solid rgb(136, 136, 136); flex: 1 1 0%; min-width: 1in; vertical-align: baseline;\">&nbsp;</span></p>"
             },
             {
               "type": "FAQ",
@@ -3492,7 +3499,7 @@
     "hours": "Mon–Fri 8am – 4:30pm",
     "phone": "315-798-8868",
     "fax": "315-733-7105",
-    "crisisAddress": "1002 Oswego St., Utica 13502",
+    "crisisAddress": "1002 Oswego Street, Utica 13502",
     "crisisPhone": "315-520-7802",
     "crisisHours": "24/7/365",
     "announcements": "Our offices in Utica, Rome, and Herkimer will be closed on Monday, Febrjune 25th. Crisis Stabilization will remain open. "
