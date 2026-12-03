@@ -78,7 +78,14 @@
     </div>
   </div>
   <div class="preview-panel" id="preview-panel">
-    <div class="preview-label">Live Preview</div>
+    <div class="preview-toolbar">
+      <span class="preview-label">Preview</span>
+      <div class="seg" role="group" aria-label="Preview mode">
+        <button type="button" data-pm="web" onclick="setPreviewMode('web')">Web</button>
+        <button type="button" data-pm="phone" onclick="setPreviewMode('phone')">Phone</button>
+        <button type="button" data-pm="print" onclick="setPreviewMode('print')">Print / PDF</button>
+      </div>
+    </div>
     <div id="preview-content">
       <div class="empty-state"><h3>Load data to see preview</h3></div>
     </div>

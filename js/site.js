@@ -29,6 +29,7 @@
   var DATA = null;
   var SEARCH_INDEX = [];
   var PENDING_HL = null;
+  var IS_PREVIEW = /[?&]preview=1\b/.test(location.search) && window.parent !== window;
   var TEXT_MODE = false;   // plain "Text only" view of sheets, remembered per browser
   try { TEXT_MODE = localStorage.getItem('chbs-text-mode') === '1'; } catch (e) {}   // { sheet, key, words } set when a search result is clicked
 
@@ -55,7 +56,31 @@
     if (homePage) homePage.style.display = 'none';
     container.appendChild(overlay);
 
-    fetch('data/published.json')
+    // Editor live preview: the editor embeds this page in an iframe with
+    // ?preview=1 and sends its working data by postMessage instead.
+    if (IS_PREVIEW) {
+      window.addEventListener('message', function (ev) {
+        if (ev.source !== window.parent || !ev.data || ev.data.type !== 'chbs-preview') return;
+        DATA = ev.data.data;
+        SEARCH_INDEX = buildIndex();
+        var ol = document.getElementById('loading-overlay');
+        if (ol) ol.remove();
+        if (homePage) homePage.style.display = '';
+        var mc = document.querySelector('.main-content'), keep = mc ? mc.scrollTop : 0;
+        var sb = document.querySelector('.sheet-body'), keepSb = sb ? sb.scrollTop : 0;
+        var target = ev.data.sheet && DATA.sheets[ev.data.sheet] ? '#/' + ev.data.sheet : (ev.data.view === 'announcements' ? '#/announcements' : '');
+        if (location.hash !== target) history.replaceState(null, null, target || location.pathname + location.search);
+        try { renderSidebar(); renderHome(); handleRoute(); } catch (e) { console.error(e); }
+        if (ev.data.keepScroll) {
+          if (mc) mc.scrollTop = keep;
+          var sb2 = document.querySelector('.sheet-body'); if (sb2) sb2.scrollTop = keepSb;
+        }
+      });
+      window.parent.postMessage({ type: 'chbs-preview-ready' }, '*');
+      return;
+    }
+
+    fetch('data/published.json', { cache: 'no-cache' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
@@ -91,11 +116,18 @@
     var offices = si.offices || [];
     var ann = si.announcements || '';
 
-    // Announcements
+    // Announcements (list with optional expiry; falls back to the old single text)
     var annEl = document.getElementById('sidebar-ann');
     if (annEl) {
-      var annP = annEl.querySelector('p');
-      if (annP) annP.textContent = ann;
+      var list = activeAnnouncements();
+      if (!list.length && ann && !si.announcementsList) list = [{ text: ann }];
+      if (!list.length) { annEl.style.display = 'none'; annEl.classList.add('empty'); }
+      else {
+        annEl.classList.remove('empty');
+        var shown = list.slice(0, ANN_SIDEBAR_MAX);
+        annEl.innerHTML = '<div class="ann-label">Announcements</div>' + shown.map(annItemHTML).join('') +
+          (list.length > shown.length || list.some(function (a) { return a.title && a.text && a.text.length > 140; }) ? '<a class="ann-more" href="#/announcements">See all announcements' + (list.length > shown.length ? ' (' + list.length + ')' : '') + ' \u2192</a>' : '');
+      }
     }
 
     // Offices
@@ -125,6 +157,72 @@
       var cDigits = cPhone.replace(/[^0-9]/g, '');
       crisisEl.innerHTML = esc(cAddr) + '<br><b>' + esc(cHours) + '</b> \u00b7 <a href="tel:' + cDigits + '">' + esc(cPhone) + '</a>';
     }
+    renderUpdateLinks();
+  }
+
+
+  // =========================================================
+  // ANNOUNCEMENTS
+  // =========================================================
+  var ANN_SIDEBAR_MAX = 2;
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function activeAnnouncements() {
+    var si = (DATA && DATA.siteInfo) || {}, t = todayISO();
+    return (si.announcementsList || []).filter(function (a) {
+      return a && (a.title || a.text) && !a.hidden && (!a.start || a.start <= t) && (!a.expires || a.expires >= t);
+    }).sort(function (a, b) {
+      if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
+      return (b.date || '').localeCompare(a.date || '');
+    });
+  }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var p = iso.split('-'); if (p.length !== 3) return esc(iso);
+    var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][parseInt(p[1], 10) - 1];
+    return m ? m + ' ' + parseInt(p[2], 10) + ', ' + p[0] : esc(iso);
+  }
+  function linkify(text) {
+    return esc(text).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+  function annItemHTML(a) {
+    return '<div class="ann-item' + (a.pinned ? ' pinned' : '') + '">' + (a.title ? '<div class="ann-title">' + esc(a.title) + '</div>' : '') +
+      (a.text ? '<p>' + linkify(a.text) + '</p>' : '') + (a.date ? '<div class="ann-date">' + fmtDate(a.date) + '</div>' : '') + '</div>';
+  }
+  function showAnnouncements() {
+    var hp = document.getElementById('home-page'); if (hp) hp.classList.remove('active');
+    var annSide = document.getElementById('sidebar-ann'); if (annSide) annSide.style.display = 'none';
+    renderSheetNav('');
+    var sc = document.getElementById('sheet-container');
+    sc.className = '';
+    var list = activeAnnouncements();
+    var si = DATA.siteInfo || {};
+    if (!list.length && si.announcements && !si.announcementsList) list = [{ text: si.announcements }];
+    sc.innerHTML = '<div class="screen-view"><div class="sheet-header"><a class="back-link" href="#/" aria-label="Back to Resource Hub">\u2190 Back</a><h2>ANNOUNCEMENTS</h2><span></span></div><div class="sheet-body ann-page">' +
+      (list.length ? list.map(annItemHTML).join('') : '<p class="ann-none">No announcements right now.</p>') + '</div></div>';
+    document.querySelector('.main-content').scrollTop = 0;
+    document.title = 'CHBS Resource Hub \u2013 Announcements';
+  }
+
+  // =========================================================
+  // REQUEST AN UPDATE (mailto link; shown only when an email is set)
+  // =========================================================
+  function updateMailto(sheetTitle) {
+    var si = (DATA && DATA.siteInfo) || {};
+    var email = (si.updateEmail || '').trim();
+    if (!email) return '';
+    var subj = 'Resource Hub update' + (sheetTitle ? ': ' + sheetTitle : '');
+    var body = 'Page: ' + (sheetTitle || 'Resource Hub') + '\n\n' +
+      'What needs to change (or what resource should we add)?\n\n\n' +
+      'Name of the program / agency:\n' +
+      'Correct phone, address, hours, or website:\n\n' +
+      'Your name and contact (optional):\n';
+    return 'mailto:' + encodeURI(email) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  }
+  function renderUpdateLinks() {
+    var f = document.getElementById('nf-update');
+    if (!f) return;
+    var href = updateMailto('');
+    f.innerHTML = href ? '<span class="sep">&#xb7;</span><a href="' + esc(href) + '">Suggest an update or a new resource</a>' : '';
   }
 
   // =========================================================
@@ -494,7 +592,7 @@
     var contentHTML = renderSheetContent(sh);
     var printHTML = renderPrintContent(sh);
     var textHTML = renderTextContent(sh);
-    sc.innerHTML = '<div class="screen-view"><div class="sheet-header"><a class="back-link" href="#/" aria-label="Back to Resource Hub">\u2190 Back</a><h2>' + esc(sh.title).toUpperCase() + '</h2><div class="sheet-actions"><button class="print-btn text-btn" type="button" aria-pressed="' + (TEXT_MODE ? 'true' : 'false') + '" onclick="toggleTextMode()">' + (TEXT_MODE ? 'Standard view' : 'Text only') + '</button><button class="print-btn" onclick="window.print()" aria-label="Print or save as PDF">Print / Save PDF</button></div></div><div class="sheet-body">' + contentHTML + '</div><div class="text-view">' + textHTML + '</div></div><div class="print-view">' + printHTML + '</div>';
+    sc.innerHTML = '<div class="screen-view"><div class="sheet-header"><a class="back-link" href="#/" aria-label="Back to Resource Hub">\u2190 Back</a><h2>' + esc(sh.title).toUpperCase() + '</h2><div class="sheet-actions"><button class="print-btn text-btn" type="button" aria-pressed="' + (TEXT_MODE ? 'true' : 'false') + '" onclick="toggleTextMode()">' + (TEXT_MODE ? 'Standard view' : 'Text only') + '</button><button class="print-btn" onclick="window.print()" aria-label="Print or save as PDF">Print / Save PDF</button></div></div><div class="sheet-body">' + contentHTML + '</div><div class="text-view">' + textHTML + '</div>' + (updateMailto(sh.title) ? '<div class="update-bar">See something out of date, or know a resource we\u2019re missing? <a href="' + esc(updateMailto(sh.title)) + '">Request an update</a></div>' : '') + '</div><div class="print-view">' + printHTML + '</div>';
     document.querySelector('.main-content').scrollTop = 0;
     document.title = 'CHBS Resource Hub \u2013 ' + sh.title;
     if (PENDING_HL && PENDING_HL.sheet === k) applyHighlight(sc.querySelector(TEXT_MODE ? '.screen-view .text-view' : '.screen-view .sheet-body'), PENDING_HL);
@@ -589,7 +687,7 @@
     var hp = document.getElementById('home-page'); if (hp) hp.classList.add('active');
     var sc = document.getElementById('sheet-container'); if (sc) { sc.innerHTML = ''; sc.className = ''; }
     var nav = document.getElementById('sheet-nav'); if (nav) nav.style.display = 'none';
-    var ann = document.getElementById('sidebar-ann'); if (ann) ann.style.display = '';
+    var ann = document.getElementById('sidebar-ann'); if (ann && !ann.classList.contains('empty')) ann.style.display = '';
     var mc = document.querySelector('.main-content'); if (mc) mc.scrollTop = 0;
     document.title = 'CHBS Resource Hub';
     var si = document.getElementById('search-input');
@@ -600,6 +698,7 @@
     if (!DATA) return;
     var h = location.hash.replace('#/', '');
     if (h && DATA.sheets[h]) { showSheet(h); }
+    else if (h === 'announcements') { showAnnouncements(); }
     else { goHome(); }
   }
 

@@ -75,6 +75,27 @@ function updateRes(slug,blockIdx,resIdx,field,value){
   _resPreviewTimer=setTimeout(()=>refreshPreview(slug),200);
 }
 
+// Extra locations on one resource (r.locs)
+function addLoc(slug,bi,ri){
+  const r=sheetBlocks[slug][bi].r[ri];
+  if(!r.locs)r.locs=[];
+  r.locs.push({l:'',p:'',a:'',c:'',h:''});
+  openBlocks.add('res_'+bi+'_'+ri);
+  syncSheetFromBlocks(slug);renderSheetEditor(slug);refreshPreview(slug);
+}
+function updateLoc(slug,bi,ri,li,field,value){
+  sheetBlocks[slug][bi].r[ri].locs[li][field]=value;
+  syncSheetFromBlocks(slug);
+  clearTimeout(_resPreviewTimer);
+  _resPreviewTimer=setTimeout(()=>refreshPreview(slug),200);
+}
+function deleteLoc(slug,bi,ri,li){
+  const r=sheetBlocks[slug][bi].r[ri];
+  r.locs.splice(li,1);
+  if(!r.locs.length)delete r.locs;
+  syncSheetFromBlocks(slug);renderSheetEditor(slug);refreshPreview(slug);
+}
+
 // ===================================================================
 // DRAG & DROP — Sheets
 // ===================================================================

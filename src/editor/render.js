@@ -229,6 +229,7 @@ function renderBlockCard(slug,block,idx){
     bodyHTML+=`</div><button class="add-resource-btn" onclick="addQRItem('${slug}',${idx})">+ Add QR/Image Item</button>`;
   } else if(block.type==='SECTION'){
     bodyHTML=`<div class="field-row"><label>Title</label><input type="text" value="${esc(block.title)}" onchange="updateBlock('${slug}',${idx},'title',this.value)"></div>
+      <div class="field-row"><label>Subtitle</label><input type="text" value="${esc(block.sub||'')}" placeholder="Optional short description shown under the header" onchange="updateBlock('${slug}',${idx},'sub',this.value.trim())"></div>
       <div id="res-list-${block.id}">`;
     (block.r||[]).forEach((r,ri)=>{bodyHTML+=renderResCard(slug,idx,block.id,r,ri)});
     bodyHTML+=`</div><button class="add-resource-btn" onclick="addResource('${slug}',${idx})">+ Add Resource</button>`;
@@ -332,6 +333,18 @@ function renderResCard(slug,blockIdx,blockId,r,ri){
       <div class="rf"><label>City</label><input value="${esc(r.c||'')}" oninput="updateRes('${slug}',${blockIdx},${ri},'c',this.value)"></div>
       <div class="rf"><label>Text #</label><input value="${esc(r.t||'')}" oninput="updateRes('${slug}',${blockIdx},${ri},'t',this.value)"></div>
       <div class="rf"><label>Website</label><input value="${esc(r.w||'')}" oninput="updateRes('${slug}',${blockIdx},${ri},'w',this.value)"></div>
+      <div class="rf full locs-editor">
+        <label>Extra locations / phone numbers <span class="hint">(optional, e.g. branch offices)</span></label>
+        ${(r.locs||[]).map((x,li)=>`<div class="loc-row">
+          <input placeholder="Label (e.g. Rome Branch)" value="${esc(x.l||'')}" oninput="updateLoc('${slug}',${blockIdx},${ri},${li},'l',this.value)">
+          <input placeholder="Phone" value="${esc(x.p||'')}" oninput="updateLoc('${slug}',${blockIdx},${ri},${li},'p',this.value)">
+          <input placeholder="Address" value="${esc(x.a||'')}" oninput="updateLoc('${slug}',${blockIdx},${ri},${li},'a',this.value)">
+          <input placeholder="City" value="${esc(x.c||'')}" oninput="updateLoc('${slug}',${blockIdx},${ri},${li},'c',this.value)">
+          <input placeholder="Hours" value="${esc(x.h||'')}" oninput="updateLoc('${slug}',${blockIdx},${ri},${li},'h',this.value)">
+          <button class="loc-del" onclick="deleteLoc('${slug}',${blockIdx},${ri},${li})" title="Remove this location">✕</button>
+        </div>`).join('')}
+        <button class="add-loc-btn" onclick="addLoc('${slug}',${blockIdx},${ri})">+ Add location / phone</button>
+      </div>
     </div>
   </div>`;
 }
