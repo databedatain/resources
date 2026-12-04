@@ -52,16 +52,25 @@ function editorIcon(icon,status,size){
   return icon||'📄';
 }
 // Live character counter next to a limited title box
+// Counter states: normal → gold past the recommended limit (still allowed)
+// → red at the hard limit, where the box stops accepting characters.
+function countClass(n,rec,hard){return n>=hard&&hard>rec?'over':n>rec?'near':''}
+function countTip(n,rec,hard){
+  if(n>=hard&&hard>rec)return 'Hard limit reached ('+hard+' characters).';
+  if(n>rec)return 'Over the recommended '+rec+' characters. Check it fits on the printed sheet. Hard limit: '+hard+'.';
+  return 'Recommended limit: '+rec+' characters'+(hard>rec?' (hard limit '+hard+')':'');
+}
 function updCount(el){
   const c=el.parentNode.querySelector('.cc');if(!c)return;
-  const n=el.value.length,max=parseInt(el.dataset.max,10);
-  c.textContent=n+'/'+max;c.classList.toggle('over',n>max);c.classList.toggle('near',n<=max&&n>=max-5);
+  const n=el.value.length,rec=parseInt(el.dataset.max,10),hard=parseInt(el.dataset.hard,10)||rec;
+  c.textContent=n+'/'+rec;c.className='cc '+countClass(n,rec,hard);c.title=countTip(n,rec,hard);
 }
-function titleInput(slug,idx,field,value,max,ph,cls){
+function titleInput(slug,idx,field,value,rec,hard,ph,cls){
   const n=(value||'').length;
-  return `<input type="text" class="blk-title ${cls||''}" value="${esc(value||'')}" placeholder="${ph}" aria-label="${ph}" maxlength="${Math.max(max,n)}" data-max="${max}" oninput="updCount(this)" onchange="updateBlock('${slug}',${idx},'${field}',this.value)"><span class="cc${n>max?' over':n>=max-5?' near':''}" title="${n>max?'Too long: will spill over on the printed sheet. Please shorten.':'Characters used / limit'}">${n}/${max}</span>`;
+  return `<input type="text" class="blk-title ${cls||''}" value="${esc(value||'')}" placeholder="${ph}" aria-label="${ph}" maxlength="${Math.max(hard,n)}" data-max="${rec}" data-hard="${hard}" oninput="updCount(this)" onchange="updateBlock('${slug}',${idx},'${field}',this.value)"><span class="cc ${countClass(n,rec,hard)}" title="${countTip(n,rec,hard)}">${n}/${rec}</span>`;
 }
-const TITLE_MAX=42, QUESTION_MAX=84;
+// Titles: 42 recommended, 53 hard stop. Questions: 84 (wrap on the sheet).
+const TITLE_REC=42, TITLE_HARD=53, QUESTION_MAX=84;
 
 // ===================================================================
 // RENDER: Sheet Editor
@@ -159,7 +168,7 @@ function renderBlockCard(slug,block,idx){
       </div>`;
     }
     bodyHTML=`
-      <div class="blk-top">${titleInput(slug,idx,'q',block.q,QUESTION_MAX,'Question','q')}<select class="blk-style" aria-label="Question style" onchange="updateBlock('${slug}',${idx},'headerStyle',this.value)"><option value="default" ${block.headerStyle!=='banner'?'selected':''}>Bold</option><option value="banner" ${block.headerStyle==='banner'?'selected':''}>Banner</option></select><label class="tc-chk"><input type="checkbox" ${twoColChecked} onchange="insertTwoCol('${slug}',${idx},'${block.id}')"> Two-column section</label></div>
+      <div class="blk-top">${titleInput(slug,idx,'q',block.q,QUESTION_MAX,QUESTION_MAX,'Question','q')}<select class="blk-style" aria-label="Question style" onchange="updateBlock('${slug}',${idx},'headerStyle',this.value)"><option value="default" ${block.headerStyle!=='banner'?'selected':''}>Bold</option><option value="banner" ${block.headerStyle==='banner'?'selected':''}>Banner</option></select><label class="tc-chk"><input type="checkbox" ${twoColChecked} onchange="insertTwoCol('${slug}',${idx},'${block.id}')"> Two-column section</label></div>
       <div class="rt-toolbar" id="rt-toolbar-${block.id}">
         <button onmousedown="event.preventDefault();rtCmd('bold','${block.id}')" title="Bold"><b>B</b></button>
         <button onmousedown="event.preventDefault();rtCmd('italic','${block.id}')" title="Italic"><i>I</i></button>
@@ -222,7 +231,7 @@ function renderBlockCard(slug,block,idx){
       </div>`;
     }
     bodyHTML=`
-      <div class="blk-top">${titleInput(slug,idx,'title',block.title,TITLE_MAX,'Callout title')}<label class="tc-chk"><input type="checkbox" ${twoColChecked} onchange="toggleTwoCol('${slug}',${idx})"> Two-column section</label></div>
+      <div class="blk-top">${titleInput(slug,idx,'title',block.title,TITLE_REC,TITLE_HARD,'Callout title')}<label class="tc-chk"><input type="checkbox" ${twoColChecked} onchange="toggleTwoCol('${slug}',${idx})"> Two-column section</label></div>
       <div class="rt-toolbar" id="rt-toolbar-${block.id}">
         <button onmousedown="event.preventDefault();rtCmd('bold','${block.id}')" title="Bold"><b>B</b></button>
         <button onmousedown="event.preventDefault();rtCmd('italic','${block.id}')" title="Italic"><i>I</i></button>
@@ -249,7 +258,7 @@ function renderBlockCard(slug,block,idx){
     });
     bodyHTML+=`</div><button class="add-resource-btn" onclick="addQRItem('${slug}',${idx})">+ Add QR/Image Item</button>`;
   } else if(block.type==='SECTION'){
-    bodyHTML=`<div class="blk-top">${titleInput(slug,idx,'title',block.title,TITLE_MAX,'Section title')}</div>
+    bodyHTML=`<div class="blk-top">${titleInput(slug,idx,'title',block.title,TITLE_REC,TITLE_HARD,'Section title')}</div>
       <div class="blk-top"><input type="text" class="blk-sub" value="${esc(block.sub||'')}" placeholder="Subtitle (optional): short description shown under the header" aria-label="Section subtitle" onchange="updateBlock('${slug}',${idx},'sub',this.value.trim())"></div>
       <div id="res-list-${block.id}">`;
     (block.r||[]).forEach((r,ri)=>{bodyHTML+=renderResCard(slug,idx,block.id,r,ri)});
