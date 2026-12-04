@@ -190,20 +190,23 @@ mark.search-hit { color: inherit; background: transparent; border-radius: 2px; p
 .s-callout p:has(.fill-line), .s-callout div:has(.fill-line) { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
 
 /* Screen-view block styles */
-.s-faq { margin-bottom: .75rem; }
+.s-faq { margin-bottom: .75rem; font-size: .84rem; line-height: 1.55; color: rgba(255,255,255,.8); }
 .s-faq h3 { font-family: 'Barlow', sans-serif; font-weight: 700; font-size: .95rem; color: var(--p4); margin-bottom: .2rem; }
-.s-faq p { font-size: .84rem; opacity: .75; line-height: 1.55; }
-.s-faq ul, .s-faq ol { font-size: .84rem; opacity: .75; line-height: 1.55; padding: 0 0 0 1.4em; margin: 0 0 .2rem 0; }
+/* Text styles live on the block itself so ANY content inherits them,
+   including text pasted in as <div>/<span> instead of <p> */
+.s-faq p, .s-faq div, .s-faq span, .s-faq li { font-size: inherit; }
+.s-faq ul, .s-faq ol { padding: 0 0 0 1.4em; margin: 0 0 .2rem 0; }
 .s-faq li { margin-bottom: .1rem; }
-.s-faq .two-col-block { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .75rem; font-size: .84rem; opacity: .75; line-height: 1.55; }
-.s-faq .two-col-block p { font-size: .84rem; }
-.s-faq .two-col-block ul, .s-faq .two-col-block ol { font-size: .84rem; margin: 0 0 .2rem 0; padding: 0 0 0 1.4em; }
-.s-faq .s-section-hdr { font-size: .85rem !important; margin-top: 0; }
-.s-callout { border-left: 3px solid var(--p4); background: rgba(255,255,255,.04); padding: .6rem .85rem; border-radius: 0 8px 8px 0; margin-bottom: .75rem; }
-.s-callout h3 { font-family: 'Barlow', sans-serif; font-weight: 700; font-size: .92rem; color: var(--p1-40); margin-bottom: .15rem; }
-.s-callout p { font-size: .82rem; opacity: .65; line-height: 1.5; }
-.s-callout ul, .s-callout ol { font-size: .82rem; opacity: .65; line-height: 1.5; padding: 0 0 0 1.4em; margin: 0 0 .2rem 0; }
-.s-callout .two-col-block { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .75rem; font-size: .82rem; opacity: .65; line-height: 1.55; margin-top: .4rem; }
+.s-faq .two-col-block { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .75rem; }
+.s-faq .two-col-block ul, .s-faq .two-col-block ol { margin: 0 0 .2rem 0; padding: 0 0 0 1.4em; }
+.s-faq .s-section-hdr { font-size: .85rem !important; margin-top: 0; color: #fff; }
+.s-callout { border-left: 3px solid var(--p4); background: rgba(255,255,255,.08); padding: .7rem .95rem; border-radius: 0 8px 8px 0; margin-bottom: .75rem; font-size: .88rem; line-height: 1.6; color: rgba(255,255,255,.92); }
+.s-callout h3 { font-family: 'Barlow', sans-serif; font-weight: 700; font-size: .98rem; color: var(--p4-60); margin-bottom: .25rem; }
+.s-callout p, .s-callout div, .s-callout span, .s-callout li { font-size: inherit; }
+.s-callout b, .s-callout strong { color: #fff; }
+.s-callout u { text-decoration-color: rgba(239,185,0,.7); text-underline-offset: 2px; }
+.s-callout ul, .s-callout ol { padding: 0 0 0 1.4em; margin: 0 0 .2rem 0; }
+.s-callout .two-col-block { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .75rem; margin-top: .4rem; }
 .s-callout .two-col-block > div { padding: 0; margin: 0; }
 .s-section-hdr { background: var(--p1); color: #fff; padding: .35rem .75rem; border-radius: 5px; font-family: 'Barlow', sans-serif; font-weight: 700; font-size: .85rem; text-align: center; margin: .75rem 0 .5rem; }
 .s-section-hdr:first-child { margin-top: 0; }
