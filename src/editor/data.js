@@ -7,7 +7,7 @@ function flattenSheet(sheet){
   sheet.pages.forEach((pg, pi) => {
     // New format: pg.blocks is an ordered array
     if(pg.blocks){
-      const pgBlocks = pg.blocks.map(b => ({...b, id:uid(), r:b.r?(b.r.map(r=>({...r,id:uid()}))):undefined, items:b.items?(b.items.map(it=>({...it,id:uid()}))):undefined}));
+      const pgBlocks = pg.blocks.map(b => ({...b, id:uid(), r:b.r?(b.r.map(r=>({...r,id:uid(),locs:r.locs?r.locs.map(x=>({...x})):undefined}))):undefined, items:b.items?(b.items.map(it=>({...it,id:uid()}))):undefined}));
       // Mark first block of page 2+ as newPage
       if(pi > 0 && pgBlocks.length > 0) pgBlocks[0].newPage = true;
       blocks.push(...pgBlocks);

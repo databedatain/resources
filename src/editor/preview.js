@@ -1,15 +1,92 @@
 // ===================================================================
 // PREVIEW RENDERER — live preview for home page and sheet pages
+//   'print' : the 8.5x11 printed-sheet layout (rendered here)
+//   'web'   : the real public site in an iframe, fed the working data
+//   'phone' : same as web, at phone width
 // ===================================================================
-function refreshPreview(slug){
-  if(!slug&&currentView!=='sheets'&&currentView!=='welcome')slug=currentView;
+let PREVIEW_MODE='print';
+try{PREVIEW_MODE=localStorage.getItem('chbs-preview-mode')||'print'}catch(e){}
+let _pvFrame=null,_pvReady=false,_pvTimer=null,_pvLastTarget=null;
+
+function setPreviewMode(m){
+  PREVIEW_MODE=m;
+  try{localStorage.setItem('chbs-preview-mode',m)}catch(e){}
+  document.querySelectorAll('.preview-toolbar .seg button').forEach(b=>b.classList.toggle('active',b.dataset.pm===m));
   const pc=document.getElementById('preview-content');
-  if(!dataLoaded){pc.innerHTML='<div class="empty-state"><h3>Load data to see preview</h3></div>';return;}
-  if(!slug||slug==='sheets'){pc.innerHTML=renderHomePreview();return;}
+  if(m==='print'){if(_pvFrame){_pvFrame.remove();_pvFrame=null;_pvReady=false;}pc.className='';}
+  refreshPreview();
+}
+
+function previewTarget(slug){
+  if(!slug&&currentView!=='sheets'&&currentView!=='welcome'&&currentView!=='siteinfo'&&currentView!=='help')slug=currentView;
+  return slug&&DATA.sheets[slug]?slug:'';
+}
+
+function refreshPreview(slug){
+  const pc=document.getElementById('preview-content');
+  document.querySelectorAll('.preview-toolbar .seg button').forEach(b=>b.classList.toggle('active',b.dataset.pm===PREVIEW_MODE));
+  if(!dataLoaded){if(_pvFrame){_pvFrame.remove();_pvFrame=null;_pvReady=false;}pc.className='';pc.innerHTML='<div class="empty-state"><h3>Load data to see preview</h3></div>';return;}
+  if(PREVIEW_MODE!=='print'){pc.style.zoom='';refreshWebPreview(previewTarget(slug));return;}
+  slug=previewTarget(slug);
+  if(!slug){pc.innerHTML=renderHomePreview();fitPrintPreview();return;}
   const sheet=DATA.sheets[slug];
   if(!sheet||!sheet.pages||sheet.pages.length===0){pc.innerHTML='<div class="empty-state"><h3>No content yet</h3></div>';return;}
   pc.innerHTML=sheet.pages.map((pg,i)=>renderPagePreview(sheet,pg,i)).join('');
+  fitPrintPreview();
 }
+
+// Shrink the 8.5in printed pages to fit the panel width
+function fitPrintPreview(){
+  const pc=document.getElementById('preview-content'), panel=document.getElementById('preview-panel');
+  if(!pc||!panel)return;
+  if(PREVIEW_MODE!=='print'){pc.style.zoom='';return;}
+  const avail=panel.clientWidth-48, pageW=816;
+  pc.style.zoom=avail<pageW?String(Math.max(.4,avail/pageW)):'';
+}
+
+function refreshWebPreview(target){
+  const pc=document.getElementById('preview-content');
+  pc.className='web-preview '+PREVIEW_MODE;
+  if(!_pvFrame){
+    pc.innerHTML='<div class="pv-frame-wrap"><iframe class="pv-frame" title="Website preview" src="../index.html?preview=1"></iframe></div>';
+    _pvFrame=pc.querySelector('iframe');_pvReady=false;
+  }
+  layoutWebPreview();
+  clearTimeout(_pvTimer);
+  _pvTimer=setTimeout(()=>postPreview(target),150);
+}
+
+function postPreview(target){
+  if(!_pvFrame||!_pvReady||!_pvFrame.contentWindow)return;
+  const view=currentView==='siteinfo'?'announcements':'';
+  const t=target||view;
+  _pvFrame.contentWindow.postMessage({type:'chbs-preview',data:DATA,sheet:target,view,keepScroll:t===_pvLastTarget},'*');
+  _pvLastTarget=t;
+}
+
+// Desktop preview renders the site at 1280px wide and scales it to fit
+function layoutWebPreview(){
+  const pc=document.getElementById('preview-content');
+  const wrap=pc&&pc.querySelector('.pv-frame-wrap');
+  if(!wrap||!_pvFrame)return;
+  const panel=document.getElementById('preview-panel');
+  const availW=panel.clientWidth-32, availH=panel.clientHeight-70;
+  if(PREVIEW_MODE==='phone'){
+    const w=390,h=Math.min(844,availH);
+    _pvFrame.style.width=w+'px';_pvFrame.style.height=h+'px';_pvFrame.style.transform='none';
+    wrap.style.width=w+'px';wrap.style.height=h+'px';
+  } else {
+    const W=1280,scale=Math.min(1,availW/W),H=Math.max(400,availH/scale);
+    _pvFrame.style.width=W+'px';_pvFrame.style.height=H+'px';_pvFrame.style.transform='scale('+scale+')';
+    wrap.style.width=(W*scale)+'px';wrap.style.height=(H*scale)+'px';
+  }
+}
+window.addEventListener('resize',()=>{if(PREVIEW_MODE!=='print')layoutWebPreview();else fitPrintPreview()});
+window.addEventListener('message',ev=>{
+  if(_pvFrame&&ev.source===_pvFrame.contentWindow&&ev.data&&ev.data.type==='chbs-preview-ready'){
+    _pvReady=true;_pvLastTarget=null;postPreview(previewTarget());
+  }
+});
 
 function renderHomePreview(){
   let cards='';
@@ -63,7 +140,7 @@ function renderPagePreview(sheet,pg,idx){
         return `<div style="${mb}">${qh}</div>`;
       }
       case 'SECTION':{
-        let s=`<div class="section-hdr">${esc(b.title)}</div>`;
+        let s=`<div class="section-hdr">${esc(b.title)}</div>`+(b.sub?`<div class="section-sub">${esc(b.sub)}</div>`:'');
         (b.r||[]).forEach(r=>{s+=renderEntryPreview(r)});
         return `<div style="${mb}">${s}</div>`;
       }
@@ -111,5 +188,11 @@ function renderEntryPreview(r){
   if(r.w)ct.push(`<a class="ws">${esc(r.w)}</a>`);
   let addr=r.a?`<div class="res-addr"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${esc(r.a)}${r.c?' | '+esc(r.c):''}</div>`:'';
   let hrs=r.h?`<div class="res-hours">${esc(r.h)}</div>`:'';
-  return `<div class="res-entry"><div class="res-name">${esc(r.n)}</div>${r.s?`<div class="res-svc">${esc(r.s)}</div>`:''}${hrs}${addr}${ct.length?`<div class="res-contact">${ct.join(' ')}</div>`:''}</div>`;
+  return `<div class="res-entry"><div class="res-name">${esc(r.n)}</div>${r.s?`<div class="res-svc">${esc(r.s)}</div>`:''}${hrs}${addr}${ct.length?`<div class="res-contact">${ct.join(' ')}</div>`:''}${renderLocsPreview(r)}</div>`;
+}
+
+function renderLocsPreview(r){
+  const locs=(r.locs||[]).filter(x=>x&&(x.l||x.p||x.a));
+  if(!locs.length)return '';
+  return '<ul class="res-locs">'+locs.map(x=>'<li>'+(x.l?`<span class="loc-label">${esc(x.l)}</span>`:'')+(x.p?`<span class="ph">${esc(x.p)}</span>`:'')+(x.a?`<span class="loc-addr">${esc(x.a)}${x.c?' | '+esc(x.c):''}</span>`:'')+(x.h?`<span class="loc-hours">${esc(x.h)}</span>`:'')+'</li>').join('')+'</ul>';
 }

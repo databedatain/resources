@@ -9,7 +9,7 @@ function toggleBlock(blockId,slug){
     body.classList.toggle('open',!isOpen);
     // Toggle the arrow indicator
     const card=body.closest('.block-card');
-    if(card){const arrow=card.querySelector('.bh-toggle');if(arrow)arrow.classList.toggle('open',!isOpen);}
+    if(card){const arrow=card.querySelector('.bh-toggle');if(arrow)arrow.classList.toggle('open',!isOpen);card.classList.toggle('is-open',!isOpen);}
     // Init rich text editors when opening FAQ/CALLOUT blocks
     if(!isOpen){
       const blocks=sheetBlocks[slug]||[];
@@ -73,6 +73,27 @@ function updateRes(slug,blockIdx,resIdx,field,value){
   syncSheetFromBlocks(slug);
   clearTimeout(_resPreviewTimer);
   _resPreviewTimer=setTimeout(()=>refreshPreview(slug),200);
+}
+
+// Extra locations on one resource (r.locs)
+function addLoc(slug,bi,ri){
+  const r=sheetBlocks[slug][bi].r[ri];
+  if(!r.locs)r.locs=[];
+  r.locs.push({l:'',p:'',a:'',c:'',h:''});
+  openBlocks.add('res_'+bi+'_'+ri);
+  syncSheetFromBlocks(slug);renderSheetEditor(slug);refreshPreview(slug);
+}
+function updateLoc(slug,bi,ri,li,field,value){
+  sheetBlocks[slug][bi].r[ri].locs[li][field]=value;
+  syncSheetFromBlocks(slug);
+  clearTimeout(_resPreviewTimer);
+  _resPreviewTimer=setTimeout(()=>refreshPreview(slug),200);
+}
+function deleteLoc(slug,bi,ri,li){
+  const r=sheetBlocks[slug][bi].r[ri];
+  r.locs.splice(li,1);
+  if(!r.locs.length)delete r.locs;
+  syncSheetFromBlocks(slug);renderSheetEditor(slug);refreshPreview(slug);
 }
 
 // ===================================================================

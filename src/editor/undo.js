@@ -50,6 +50,7 @@ function doRedo(){
 function rerenderCurrentView(){
   if(currentView === 'sheets') { renderSheetList(); refreshPreview(); }
   else if(currentView === 'siteinfo') { renderSiteInfo(); refreshPreview(); }
+  else if(currentView === 'help') { renderHelp(); }
   else { renderSheetEditor(currentView); refreshPreview(currentView); }
 }
 
