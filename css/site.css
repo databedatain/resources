@@ -397,3 +397,6 @@ mark.search-hit { color: inherit; background: transparent; border-radius: 2px; p
   .ico { width: .9em; height: .9em; vertical-align: -.1em; display: inline-block; flex-shrink: 0; }
   @page { size: letter; margin: 0; }
 }
+
+/* Long titles/questions always wrap, never spill */
+.s-section-hdr, .s-faq h3, .s-callout h3, .section-hdr, .faq-block h3, .chbs-callout h3 { white-space: normal; overflow-wrap: anywhere; }
