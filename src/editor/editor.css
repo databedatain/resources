@@ -577,3 +577,15 @@ html[data-theme="dark"] .st-coming-soon{--st-c:#e0b94f}
 
 /* Long titles/questions always wrap, never spill (print preview) */
 .section-hdr,.faq-block h3,.chbs-callout h3{white-space:normal;overflow-wrap:anywhere}
+/* Preview picker in the top bar */
+.top-bar .tb-label{font-size:.66rem;font-weight:700;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.06em;margin-right:-.4rem}
+.top-bar .tb-seg{border-color:rgba(255,255,255,.25);background:transparent}
+.top-bar .tb-seg button{color:#ddd;padding:5px 11px;white-space:nowrap}
+.top-bar .tb-seg button+button{border-left-color:rgba(255,255,255,.2)}
+.top-bar .tb-seg button:hover{color:var(--gl)}
+.top-bar .tb-seg button.active{background:var(--gd);color:var(--bd)}
+/* Tighter top bar so everything fits on one row */
+.top-bar{gap:.45rem;padding-left:.9rem;padding-right:.9rem}
+.top-bar .nav-btn,.top-bar .action-btn{padding:5px 10px}
+.top-bar .logo{margin-right:.2rem}
+.top-bar .gh-status{margin-right:.2rem}
