@@ -126,7 +126,7 @@ input,textarea,select{font-family:inherit;font-size:inherit}
 .rt-toolbar button{padding:3px 8px;border:1px solid transparent;border-radius:3px;background:none;font-size:.78rem;color:var(--g700);cursor:pointer}
 .rt-toolbar button:hover{background:var(--g200);border-color:var(--g200)}
 .rt-toolbar .sep{width:1px;background:var(--g200);margin:2px 4px}
-.rt-editor{border:1px solid var(--g200);border-radius:0 0 4px 4px;padding:8px 10px;min-height:80px;max-height:400px;overflow-y:auto;font-size:.82rem;line-height:1.5;background:var(--wh);outline:none;font-family:'Source Sans 3',-apple-system,sans-serif!important;resize:vertical;max-width:7.8in}
+.rt-editor{border:1px solid var(--g200);border-radius:0 0 4px 4px;padding:8px 10px;min-height:80px;max-height:400px;overflow-y:auto;font-size:.82rem;line-height:1.5;background:var(--wh);outline:none;font-family:'Source Sans 3',-apple-system,sans-serif!important;resize:vertical}
 .fill-line{display:inline-block;border-bottom:1px solid #888;flex:1;min-width:1in;height:1em}
 .rt-editor p:has(.fill-line),.rt-editor div:not(.two-col-block):has(.fill-line){display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px}
 .rt-editor *{font-family:inherit!important}
@@ -537,14 +537,43 @@ html[data-theme="dark"] .rt-editor .two-col-block>div{background:var(--card-bg)}
 /* =================================================================
    DARK MODE — sheet icons are dark images, so sit them on a light chip
    ================================================================= */
-html[data-theme="dark"] .editor-panel .sli-icon img,
-html[data-theme="dark"] .editor-panel .sheet-editor-header img{background:#e9eef3;border-radius:5px;padding:2px;box-sizing:content-box}
-html[data-theme="dark"] .editor-panel .sli-icon{filter:none}
 .condensed .sheet-list-entry:has(.sli-comments-input:placeholder-shown) .sli-comments{display:none}
 .condensed .sli-comments{padding:0 10px 2px 44px}
 .sheet-list-item .sli-icon img{display:block;margin:0 auto}
-html[data-theme="dark"] .editor-panel .sli-icon{margin-right:4px}
 .condensed .res-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
 .condensed .res-fields .rf input{width:100%;min-width:0}
 .condensed .block-header .bh-spacer-ctl input{width:34px;-moz-appearance:textfield}
 .condensed .block-header .bh-spacer-ctl input::-webkit-inner-spin-button,.condensed .block-header .bh-spacer-ctl input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* =================================================================
+   Status-colored sheet icons (editor only)
+   ================================================================= */
+.st-icon{display:inline-block;vertical-align:middle;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;background:var(--st-c)}
+.st-live{--st-c:#27ae60}
+.st-in-progress{--st-c:#1565c0}
+.st-pending{--st-c:#c62828}
+.st-coming-soon{--st-c:#b8860b}
+html[data-theme="dark"] .st-live{--st-c:#6fd39a}
+html[data-theme="dark"] .st-in-progress{--st-c:#7fb2e5}
+html[data-theme="dark"] .st-pending{--st-c:#ff8a99}
+html[data-theme="dark"] .st-coming-soon{--st-c:#e0b94f}
+.sheet-list-item .sli-icon .st-icon{display:block;margin:0 auto}
+
+/* =================================================================
+   Block top row: title box with hint text + counter, style, two-column
+   ================================================================= */
+.blk-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.blk-top .blk-title{flex:1 1 14rem;max-width:22rem;padding:6px 10px;border:1px solid var(--g200);border-radius:4px;font-size:.85rem;font-weight:700;background:var(--wh);color:var(--g900)}
+.blk-top .blk-title.q{max-width:40rem}
+.blk-top .blk-sub{flex:1 1 auto;padding:5px 10px;border:1px solid var(--g200);border-radius:4px;font-size:.8rem;font-style:italic;background:var(--wh);color:var(--g900)}
+.blk-top input:focus,.blk-top select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(46,100,148,.12)}
+.blk-top .cc{font-size:.68rem;color:var(--g400);font-variant-numeric:tabular-nums;min-width:3.2em}
+.blk-top .cc.near{color:#b8860b;font-weight:700}
+.blk-top .cc.over{color:var(--danger);font-weight:700}
+.blk-top .blk-style{flex:none;width:90px;padding:5px 6px;border:1px solid var(--g200);border-radius:4px;font-size:.8rem;background:var(--wh);color:var(--g900)}
+.blk-top .tc-chk{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:.75rem;color:var(--g500);cursor:pointer;white-space:nowrap}
+.rt-editor:empty::before{content:attr(data-placeholder);color:var(--g400);pointer-events:none}
+.condensed .blk-top{margin-bottom:3px;gap:6px}
+
+/* Long titles/questions always wrap, never spill (print preview) */
+.section-hdr,.faq-block h3,.chbs-callout h3{white-space:normal;overflow-wrap:anywhere}

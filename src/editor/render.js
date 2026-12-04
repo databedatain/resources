@@ -18,7 +18,7 @@ function renderSheetList(){
         ondragleave="dragSheetLeave(event)" ondrop="dragSheetDrop(event,${i})"
         onclick="openSheet('${slug}')">
         <span class="drag-handle" onclick="event.stopPropagation()" title="Drag to reorder">⠿</span>
-        <span class="sli-icon">${entry.icon||'📄'}</span>
+        <span class="sli-icon">${editorIcon(entry.icon,entry.status,24)}</span>
         <div class="sli-info">
           <div class="sli-title">${esc(entry.title)}</div>
           <div class="sli-meta">${pC} pg · ${fC} FAQ · ${sC} sec · ${rC} res${qC?' · '+qC+' QR':''}</div>
@@ -39,6 +39,30 @@ function renderSheetList(){
   el.innerHTML=html;
 }
 
+// Editor-only: show image icons tinted with the sheet's status color
+// (uses the icon as a CSS mask, so it needs a transparent background)
+function editorIcon(icon,status,size){
+  if(icon&&icon.startsWith('<img')){
+    const m=icon.match(/src="([^"]+)"/);
+    if(m){
+      const u=m[1].replace(/'/g,'%27');
+      return `<span class="st-icon st-${esc(status||'live')}" title="${esc(statusLabel(status))}" style="width:${size}px;height:${size}px;-webkit-mask-image:url('${u}');mask-image:url('${u}')"></span>`;
+    }
+  }
+  return icon||'📄';
+}
+// Live character counter next to a limited title box
+function updCount(el){
+  const c=el.parentNode.querySelector('.cc');if(!c)return;
+  const n=el.value.length,max=parseInt(el.dataset.max,10);
+  c.textContent=n+'/'+max;c.classList.toggle('over',n>max);c.classList.toggle('near',n<=max&&n>=max-5);
+}
+function titleInput(slug,idx,field,value,max,ph,cls){
+  const n=(value||'').length;
+  return `<input type="text" class="blk-title ${cls||''}" value="${esc(value||'')}" placeholder="${ph}" aria-label="${ph}" maxlength="${Math.max(max,n)}" data-max="${max}" oninput="updCount(this)" onchange="updateBlock('${slug}',${idx},'${field}',this.value)"><span class="cc${n>max?' over':n>=max-5?' near':''}" title="${n>max?'Too long: will spill over on the printed sheet. Please shorten.':'Characters used / limit'}">${n}/${max}</span>`;
+}
+const TITLE_MAX=42, QUESTION_MAX=84;
+
 // ===================================================================
 // RENDER: Sheet Editor
 // ===================================================================
@@ -49,7 +73,7 @@ function renderSheetEditor(slug){
   const blocks=sheetBlocks[slug]||[];
   let html=`<div class="sheet-editor-header">
     <button class="back-btn" onclick="showView('sheets')">← Back</button>
-    <span style="font-size:1.4rem;cursor:pointer" onclick="editSheetIcon('${slug}')" title="Click to change emoji icon">${entry.icon&&entry.icon.startsWith('<img')?entry.icon:(entry.icon||'📄')}</span>
+    <span style="font-size:1.4rem;cursor:pointer" onclick="editSheetIcon('${slug}')" title="Click to change emoji icon">${editorIcon(entry.icon,entry.status,28)}</span>
     <button style="padding:2px 6px;font-size:.68rem;border:1px solid var(--g200);border-radius:3px;background:var(--wh);color:var(--g500);cursor:pointer" onclick="uploadSheetIcon('${slug}')" title="Upload icon image">📎 Icon</button>
     <input type="file" id="icon-upload-${slug}" accept="image/*" style="display:none" onchange="handleSheetIconUpload(event,'${slug}')">
     <h2>${esc(entry.title)}</h2>
@@ -135,8 +159,7 @@ function renderBlockCard(slug,block,idx){
       </div>`;
     }
     bodyHTML=`
-      <div class="field-row"><label>Question</label><input type="text" value="${esc(block.q)}" onchange="updateBlock('${slug}',${idx},'q',this.value)"><select onchange="updateBlock('${slug}',${idx},'headerStyle',this.value)" style="flex:none;width:90px;margin-left:4px"><option value="default" ${block.headerStyle!=='banner'?'selected':''}>Bold</option><option value="banner" ${block.headerStyle==='banner'?'selected':''}>Banner</option></select></div>
-      <div style="margin-bottom:4px"><label style="font-size:.75rem;font-weight:600;color:var(--g500)">Answer</label></div>
+      <div class="blk-top">${titleInput(slug,idx,'q',block.q,QUESTION_MAX,'Question','q')}<select class="blk-style" aria-label="Question style" onchange="updateBlock('${slug}',${idx},'headerStyle',this.value)"><option value="default" ${block.headerStyle!=='banner'?'selected':''}>Bold</option><option value="banner" ${block.headerStyle==='banner'?'selected':''}>Banner</option></select><label class="tc-chk"><input type="checkbox" ${twoColChecked} onchange="insertTwoCol('${slug}',${idx},'${block.id}')"> Two-column section</label></div>
       <div class="rt-toolbar" id="rt-toolbar-${block.id}">
         <button onmousedown="event.preventDefault();rtCmd('bold','${block.id}')" title="Bold"><b>B</b></button>
         <button onmousedown="event.preventDefault();rtCmd('italic','${block.id}')" title="Italic"><i>I</i></button>
@@ -153,9 +176,8 @@ function renderBlockCard(slug,block,idx){
         <div class="sep"></div>
         <button onmousedown="event.preventDefault();clearFormatting('${block.id}')" title="Clear Formatting">✕ Clear</button>
       </div>
-      <div class="rt-editor" id="rt-editor-${block.id}" contenteditable="true"
+      <div class="rt-editor" id="rt-editor-${block.id}" contenteditable="true" data-placeholder="Answer" aria-label="Answer"
         oninput="updateRichText('${slug}',${idx},'${block.id}')"></div>
-      <label style="font-size:.75rem;display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--g500);margin-top:6px"><input type="checkbox" ${twoColChecked} onchange="insertTwoCol('${slug}',${idx},'${block.id}')"> Two-Column Section</label>
       ${twoColEditors}`;
   } else if(block.type==='CALLOUT'){
     const twoColChecked=block.useTwoCol?'checked':'';
@@ -200,8 +222,7 @@ function renderBlockCard(slug,block,idx){
       </div>`;
     }
     bodyHTML=`
-      <div class="field-row"><label>Title</label><input type="text" value="${esc(block.title)}" onchange="updateBlock('${slug}',${idx},'title',this.value)"></div>
-      <div style="margin-bottom:4px"><label style="font-size:.75rem;font-weight:600;color:var(--g500)">Text</label></div>
+      <div class="blk-top">${titleInput(slug,idx,'title',block.title,TITLE_MAX,'Callout title')}<label class="tc-chk"><input type="checkbox" ${twoColChecked} onchange="toggleTwoCol('${slug}',${idx})"> Two-column section</label></div>
       <div class="rt-toolbar" id="rt-toolbar-${block.id}">
         <button onmousedown="event.preventDefault();rtCmd('bold','${block.id}')" title="Bold"><b>B</b></button>
         <button onmousedown="event.preventDefault();rtCmd('italic','${block.id}')" title="Italic"><i>I</i></button>
@@ -218,9 +239,8 @@ function renderBlockCard(slug,block,idx){
         <div class="sep"></div>
         <button onmousedown="event.preventDefault();clearFormatting('${block.id}')" title="Clear Formatting">✕ Clear</button>
       </div>
-      <div class="rt-editor" id="rt-editor-${block.id}" contenteditable="true"
+      <div class="rt-editor" id="rt-editor-${block.id}" contenteditable="true" data-placeholder="Callout text" aria-label="Callout text"
         oninput="updateCalloutRichText('${slug}',${idx},'${block.id}')"></div>
-      <label style="font-size:.75rem;display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--g500);margin-top:6px"><input type="checkbox" ${twoColChecked} onchange="toggleTwoCol('${slug}',${idx})"> Two-Column Section</label>
       ${twoColEditors}`;
   } else if(block.type==='QR'){
     bodyHTML=`<div class="qr-items-list" id="qr-items-${block.id}">`;
@@ -229,8 +249,8 @@ function renderBlockCard(slug,block,idx){
     });
     bodyHTML+=`</div><button class="add-resource-btn" onclick="addQRItem('${slug}',${idx})">+ Add QR/Image Item</button>`;
   } else if(block.type==='SECTION'){
-    bodyHTML=`<div class="field-row"><label>Title</label><input type="text" value="${esc(block.title)}" onchange="updateBlock('${slug}',${idx},'title',this.value)"></div>
-      <div class="field-row"><label>Subtitle</label><input type="text" value="${esc(block.sub||'')}" placeholder="Optional short description shown under the header" onchange="updateBlock('${slug}',${idx},'sub',this.value.trim())"></div>
+    bodyHTML=`<div class="blk-top">${titleInput(slug,idx,'title',block.title,TITLE_MAX,'Section title')}</div>
+      <div class="blk-top"><input type="text" class="blk-sub" value="${esc(block.sub||'')}" placeholder="Subtitle (optional): short description shown under the header" aria-label="Section subtitle" onchange="updateBlock('${slug}',${idx},'sub',this.value.trim())"></div>
       <div id="res-list-${block.id}">`;
     (block.r||[]).forEach((r,ri)=>{bodyHTML+=renderResCard(slug,idx,block.id,r,ri)});
     bodyHTML+=`</div><div class="add-res-row"><button class="add-resource-btn" onclick="addResource('${slug}',${idx})">+ Add Resource</button><button class="add-resource-btn bulk" onclick="openBulkEntry('${slug}',${idx})" title="Paste many resources at once">⇣ Bulk add / paste</button></div>`;
