@@ -11,7 +11,7 @@ let _pvFrame=null,_pvReady=false,_pvTimer=null,_pvLastTarget=null;
 function setPreviewMode(m){
   PREVIEW_MODE=m;
   try{localStorage.setItem('chbs-preview-mode',m)}catch(e){}
-  document.querySelectorAll('.preview-toolbar .seg button').forEach(b=>b.classList.toggle('active',b.dataset.pm===m));
+  document.querySelectorAll('.tb-seg button').forEach(b=>b.classList.toggle('active',b.dataset.pm===m));
   const pc=document.getElementById('preview-content');
   if(m==='print'){if(_pvFrame){_pvFrame.remove();_pvFrame=null;_pvReady=false;}pc.className='';}
   refreshPreview();
@@ -24,7 +24,7 @@ function previewTarget(slug){
 
 function refreshPreview(slug){
   const pc=document.getElementById('preview-content');
-  document.querySelectorAll('.preview-toolbar .seg button').forEach(b=>b.classList.toggle('active',b.dataset.pm===PREVIEW_MODE));
+  document.querySelectorAll('.tb-seg button').forEach(b=>b.classList.toggle('active',b.dataset.pm===PREVIEW_MODE));
   if(!dataLoaded){if(_pvFrame){_pvFrame.remove();_pvFrame=null;_pvReady=false;}pc.className='';pc.innerHTML='<div class="empty-state"><h3>Load data to see preview</h3></div>';return;}
   if(PREVIEW_MODE!=='print'){pc.style.zoom='';refreshWebPreview(previewTarget(slug));return;}
   slug=previewTarget(slug);
@@ -70,7 +70,7 @@ function layoutWebPreview(){
   const wrap=pc&&pc.querySelector('.pv-frame-wrap');
   if(!wrap||!_pvFrame)return;
   const panel=document.getElementById('preview-panel');
-  const availW=panel.clientWidth-32, availH=panel.clientHeight-70;
+  const availW=panel.clientWidth-32, availH=panel.clientHeight-50;
   if(PREVIEW_MODE==='phone'){
     const w=390,h=Math.min(844,availH);
     _pvFrame.style.width=w+'px';_pvFrame.style.height=h+'px';_pvFrame.style.transform='none';

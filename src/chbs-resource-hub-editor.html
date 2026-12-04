@@ -6,7 +6,7 @@
 <title>CHBS Resource Hub — Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="editor/editor.css?v=20261204e">
+<link rel="stylesheet" href="editor/editor.css?v=20261204g">
 <script>try{var t=localStorage.getItem('chbs-editor-theme');if(t)document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('chbs-editor-density')==='condensed')document.documentElement.classList.add('condensed');}catch(e){}</script>
 </head>
 <body>
@@ -30,6 +30,13 @@
   <div class="sep"></div>
   <button class="nav-btn icon-btn" id="theme-btn" onclick="toggleTheme()" title="Switch light / dark mode">☾</button>
   <button class="nav-btn icon-btn" id="density-btn" onclick="toggleDensity()" title="Condensed mode: less spacing, more on screen">☰</button>
+  <div class="sep"></div>
+  <span class="tb-label">Preview</span>
+  <div class="seg tb-seg" role="group" aria-label="Preview mode">
+    <button type="button" data-pm="web" onclick="setPreviewMode('web')" title="Preview as the website">Web</button>
+    <button type="button" data-pm="phone" onclick="setPreviewMode('phone')" title="Preview on a phone-sized screen">Phone</button>
+    <button type="button" data-pm="print" onclick="setPreviewMode('print')" title="Preview the printable PDF">Print / PDF</button>
+  </div>
   <div class="spacer"></div>
   <span class="gh-status" id="gh-status" onclick="toggleGhToken()" title="GitHub connection status"><span class="dot"></span> GitHub</span>
   <div class="gh-token-row" id="gh-token-row" style="display:none">
@@ -87,14 +94,6 @@
     </div>
   </div>
   <div class="preview-panel" id="preview-panel">
-    <div class="preview-toolbar">
-      <span class="preview-label">Preview</span>
-      <div class="seg" role="group" aria-label="Preview mode">
-        <button type="button" data-pm="web" onclick="setPreviewMode('web')">Web</button>
-        <button type="button" data-pm="phone" onclick="setPreviewMode('phone')">Phone</button>
-        <button type="button" data-pm="print" onclick="setPreviewMode('print')">Print / PDF</button>
-      </div>
-    </div>
     <div id="preview-content">
       <div class="empty-state"><h3>Load data to see preview</h3></div>
     </div>
@@ -108,18 +107,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <!-- Editor modules (load order matters) -->
-<script src="editor/state.js?v=20261204e"></script>
-<script src="editor/github.js?v=20261204e"></script>
-<script src="editor/data.js?v=20261204e"></script>
-<script src="editor/richtext.js?v=20261204e"></script>
-<script src="editor/render.js?v=20261204e"></script>
-<script src="editor/blocks.js?v=20261204e"></script>
-<script src="editor/preview.js?v=20261204e"></script>
-<script src="editor/views.js?v=20261204e"></script>
-<script src="editor/io.js?v=20261204e"></script>
-<script src="editor/publish.js?v=20261204e"></script>
-<script src="editor/undo.js?v=20261204e"></script>
-<script src="editor/ui.js?v=20261204e"></script>
+<script src="editor/state.js?v=20261204g"></script>
+<script src="editor/github.js?v=20261204g"></script>
+<script src="editor/data.js?v=20261204g"></script>
+<script src="editor/richtext.js?v=20261204g"></script>
+<script src="editor/render.js?v=20261204g"></script>
+<script src="editor/blocks.js?v=20261204g"></script>
+<script src="editor/preview.js?v=20261204g"></script>
+<script src="editor/views.js?v=20261204g"></script>
+<script src="editor/io.js?v=20261204g"></script>
+<script src="editor/publish.js?v=20261204g"></script>
+<script src="editor/undo.js?v=20261204g"></script>
+<script src="editor/ui.js?v=20261204g"></script>
 <script>initEditor();</script>
 
 </div><!-- /editor-content -->
