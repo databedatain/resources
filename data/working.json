@@ -3505,6 +3505,25 @@
     "crisisAddress": "1002 Oswego Street, Utica 13502",
     "crisisPhone": "315-520-7802",
     "crisisHours": "24/7/365",
-    "announcements": "Our offices in Utica, Rome, and Herkimer will be closed on Monday, Febrjune 25th. Crisis Stabilization will remain open. "
+    "announcements": "Our offices in Utica, Rome, and Herkimer will be closed on Monday, Febrjune 25th. Crisis Stabilization will remain open. ",
+    "announcementsList": [
+      {
+        "title": "Test Announcement 2",
+        "text": "This is the announcement! Wow, more than one announcement?!",
+        "date": "2026-12-04",
+        "start": "",
+        "expires": "",
+        "pinned": false,
+        "hidden": false
+      },
+      {
+        "title": "This Announcement is Pinned!",
+        "text": "Our offices in Utica, Rome, and Herkimer will be closed on Monday, Febrjune 25th. Crisis Stabilization will remain open.",
+        "date": "2026-12-04",
+        "expires": "",
+        "pinned": true,
+        "hidden": false
+      }
+    ]
   }
 }
