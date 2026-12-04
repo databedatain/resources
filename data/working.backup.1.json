@@ -141,8 +141,8 @@
             {
               "type": "FAQ",
               "q": "What other supports are there?",
-              "a": "There are support hotlines on this list for people facing many different challenges.\nIf this list doesn’t have what you need, please let us know so we can help you get connected.",
-              "aHTML": "<p>There are support hotlines on this list for people facing many different challenges.</p><p>If this list doesn’t have what you need, please let us know so we can help you get connected.</p>",
+              "a": "There are support hotlines on this list for people facing many different challenges. If this list doesn’t have what you need, please reach out so we can help you get connected.",
+              "aHTML": "<p>There are support hotlines on this list for people facing many different challenges.&nbsp;<span style=\"font-size: 0.78rem;\">If this list doesn’t have what you need, please reach out so we can help you get connected.</span></p>",
               "spacing": 0
             },
             {
