@@ -589,3 +589,9 @@ html[data-theme="dark"] .st-coming-soon{--st-c:#e0b94f}
 .top-bar .nav-btn,.top-bar .action-btn{padding:5px 10px}
 .top-bar .logo{margin-right:.2rem}
 .top-bar .gh-status{margin-right:.2rem}
+/* Lists inside the rich-text box: give bullets room so they aren't clipped */
+.rt-editor ul,.rt-editor ol{padding-left:1.5em;margin:.15em 0}
+.rt-editor ul{list-style:disc}
+.rt-editor ol{list-style:decimal}
+.rt-editor ul ul{list-style:circle}
+.rt-editor li{margin:0 0 .1em}
